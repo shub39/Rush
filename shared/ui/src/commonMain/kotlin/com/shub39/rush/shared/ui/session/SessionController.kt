@@ -16,13 +16,11 @@
  */
 package com.shub39.rush.shared.ui.session
 
-import com.shub39.rush.shared.core.AnalyticsEvent
 import com.shub39.rush.shared.core.Result
 import com.shub39.rush.shared.core.SourceError
 import com.shub39.rush.shared.core.dataclasses.SearchResult
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.Sources
-import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper
 import com.shub39.rush.shared.core.interfaces.CorrectionSearchResult
 import com.shub39.rush.shared.core.interfaces.PaletteGenerator
 import com.shub39.rush.shared.core.interfaces.SongRepository
@@ -51,7 +49,6 @@ import org.koin.core.annotation.Single
 class SessionController(
     private val repo: SongRepository,
     private val paletteGenerator: PaletteGenerator,
-    private val analytics: AnalyticsWrapper,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(SessionState())
@@ -65,7 +62,7 @@ class SessionController(
      *
      * @return `true` when the song was loaded and is now in [state].
      */
-    suspend fun loadSaved(id: Long, origin: String = "saved", autoSync: Boolean = false): Boolean =
+    suspend fun loadSaved(id: Long, autoSync: Boolean = false): Boolean =
         loadMutex.withLock {
             val request = beginLoad(loadingLabel = "", autoSync = autoSync)
 
@@ -77,7 +74,6 @@ class SessionController(
                     return@withLock false
                 }
 
-            trackOpened(song, origin)
             succeedLoad(request, song, autoSync)
             true
         }
@@ -87,11 +83,7 @@ class SessionController(
      *
      * @return `true` when the song was loaded and is now in [state].
      */
-    suspend fun loadRemote(
-        result: SearchResult,
-        origin: String = "online_search",
-        autoSync: Boolean = false,
-    ): Boolean =
+    suspend fun loadRemote(result: SearchResult, autoSync: Boolean = false): Boolean =
         loadMutex.withLock {
             val request = beginLoad("${result.title} - ${result.artist}", autoSync)
 
@@ -104,8 +96,6 @@ class SessionController(
                 is Result.Success -> {
                     val song = fetched.data.toSongUi()
 
-                    trackOpened(song, origin)
-                    trackFetched(song)
                     succeedLoad(request, song, autoSync)
 
                     return@withLock true
@@ -145,11 +135,6 @@ class SessionController(
             repo.correctLyrics(id, searchResult)
 
             val song = repo.getSong(id).toSongUi()
-
-            analytics.trackEvent(
-                AnalyticsEvent.LYRICS_CORRECTED,
-                mapOf("title" to song.title, "artists" to song.artists),
-            )
 
             _state.update {
                 it.copy(
@@ -222,19 +207,5 @@ class SessionController(
                 error = SessionError(errorStringRes(error), debug),
             )
         }
-    }
-
-    private fun trackOpened(song: SongUi, origin: String) {
-        analytics.trackEvent(
-            AnalyticsEvent.LYRICS_OPENED,
-            mapOf("title" to song.title, "artists" to song.artists, "source" to origin),
-        )
-    }
-
-    private fun trackFetched(song: SongUi) {
-        analytics.trackEvent(
-            AnalyticsEvent.SONG_FETCHED,
-            mapOf("title" to song.title, "artists" to song.artists),
-        )
     }
 }

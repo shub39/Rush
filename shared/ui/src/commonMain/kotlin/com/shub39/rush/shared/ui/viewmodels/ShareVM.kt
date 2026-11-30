@@ -21,14 +21,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.rush.shared.core.AnalyticsEvent
 import com.shub39.rush.shared.core.dataclasses.SongDetails
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.AlbumArtShape
 import com.shub39.rush.shared.core.enums.CardColors
 import com.shub39.rush.shared.core.enums.CardTheme
 import com.shub39.rush.shared.core.enums.CornerRadius
-import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper
 import com.shub39.rush.shared.core.interfaces.SharePagePreferences
 import com.shub39.rush.shared.ui.session.SessionController
 import com.shub39.rush.shared.ui.share.SharePageAction
@@ -54,7 +52,6 @@ import org.koin.core.annotation.Provided
 class ShareVM(
     private val sessionController: SessionController,
     @Provided private val datastore: SharePagePreferences,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private val cardPrefs = MutableStateFlow(SharePageState())
 
@@ -69,29 +66,11 @@ class ShareVM(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SharePageState())
 
     init {
-        analytics.trackEvent(AnalyticsEvent.SHARE_OPENED, emptyMap())
         observeCardPreferences()
     }
 
     fun onAction(action: SharePageAction) {
         when (action) {
-            SharePageAction.OnShare -> {
-                val current = state.value
-
-                analytics.trackEvent(
-                    AnalyticsEvent.CARD_SHARED,
-                    mapOf(
-                        "theme" to current.cardTheme.name,
-                        "color" to current.cardColors.name,
-                        "roundness" to current.cardRoundness.name,
-                        "fullScreen" to current.fullScreen.toString(),
-                        "albumArtShape" to current.albumArtShape.name,
-                        "cardBackground" to current.cardBackground.toString(),
-                        "cardContent" to current.cardContent.toString(),
-                    ),
-                )
-            }
-
             is SharePageAction.OnUpdateCardBackground ->
                 viewModelScope.launch { datastore.updateCardBackground(action.color) }
 
