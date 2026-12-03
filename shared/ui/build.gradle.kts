@@ -47,6 +47,7 @@ kotlin {
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 2 }
         }
+        withHostTest {}
         minSdk { version = release(libs.versions.minSdk.get().toInt()) }
         androidResources { enable = true }
     }
