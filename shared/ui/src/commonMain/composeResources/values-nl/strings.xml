@@ -116,4 +116,9 @@
     <string name="save">Opslaan</string>
     <string name="couplet">Tweetal regels</string>
     <string name="brat">Brat</string>
+    <string name="fit_to_screen">Aan scherm aanpassen</string>
+    <string name="share_card_limit">Er kunnen maximaal 6 regels geselecteerd worden voor gedeelde kaarten</string>
+    <string name="no_thanks">Nee, bedankt</string>
+    <string name="notification_access_needed">Toegang tot meldingen vereist</string>
+    <string name="notification_access_needed_info">Toegang tot meldingen is vereist, zodat Rushmodus automatisch het lied kan detecteren en de tekst kan synchroniseren.</string>
 </resources>
