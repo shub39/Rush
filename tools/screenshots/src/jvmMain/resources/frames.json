@@ -1,0 +1,119 @@
+[
+  {
+    "file": "1.png",
+    "headline": "View Lyrics",
+    "screen": "LYRICS_PLAIN",
+    "song": "snowchild",
+    "layout": "PHONE",
+    "background": "#ff96a0",
+    "headlineColor": "#42050b",
+    "cardColor": "#601018",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "2.png",
+    "headline": "Copy Lyrics",
+    "screen": "LYRICS_SELECTED",
+    "song": "killswitch",
+    "layout": "PHONE",
+    "background": "#c8dcff",
+    "headlineColor": "#082351",
+    "cardColor": "#356dcc",
+    "lyricsBackground": "ALBUM_ART"
+  },
+  {
+    "file": "3.png",
+    "headline": "Synced",
+    "screen": "LYRICS_SYNCED",
+    "song": "kimdracula",
+    "layout": "PHONE",
+    "background": "#acd4c0",
+    "headlineColor": "#102018",
+    "cardColor": "#102018",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "4.png",
+    "headline": "Share Lyrics",
+    "screen": "SHARE",
+    "song": "beatUpChanel",
+    "layout": "PHONE",
+    "cardTheme": "MESSY",
+    "background": "#91ccff",
+    "headlineColor": "#0f1419",
+    "cardColor": "#a81809"
+  },
+  {
+    "file": "5.png",
+    "headline": "Customize",
+    "screen": "CUSTOMISATION",
+    "song": "otherBlackDog",
+    "layout": "PHONE",
+    "background": "#fface6",
+    "headlineColor": "#1b1017",
+    "cardColor": "#c09038",
+    "cardContent": "#1a1118"
+  },
+  {
+    "file": "6.png",
+    "headline": "No Ads",
+    "screen": "SAVED",
+    "layout": "PHONE",
+    "background": "#ffb693",
+    "headlineColor": "#1c110c"
+  },
+  {
+    "file": "7.png",
+    "headline": "View Lyrics",
+    "screen": "LYRICS_PLAIN",
+    "song": "snowchild",
+    "layout": "WIDE",
+    "background": "#ff96a0",
+    "headlineColor": "#42050b",
+    "cardColor": "#601018",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "8.png",
+    "headline": "Copy Lyrics",
+    "screen": "LYRICS_SELECTED",
+    "song": "killswitch",
+    "layout": "WIDE",
+    "background": "#c8dcff",
+    "headlineColor": "#082351",
+    "cardColor": "#356dcc",
+    "lyricsBackground": "ALBUM_ART"
+  },
+  {
+    "file": "9.png",
+    "headline": "Synced",
+    "screen": "LYRICS_SYNCED",
+    "song": "kimdracula",
+    "layout": "WIDE",
+    "background": "#acd4c0",
+    "headlineColor": "#102018",
+    "cardColor": "#102018",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "10.png",
+    "headline": "Share Lyrics",
+    "screen": "SHARE_EDIT",
+    "song": "beatUpChanel",
+    "layout": "WIDE",
+    "cardTheme": "MESSY",
+    "background": "#76c8f9",
+    "headlineColor": "#0c2f43",
+    "cardColor": "#3b7395"
+  },
+  {
+    "file": "11.png",
+    "headline": "Customize",
+    "screen": "CUSTOMISATION",
+    "song": "otherBlackDog",
+    "layout": "WIDE",
+    "background": "#f4bfc5",
+    "headlineColor": "#1b1017",
+    "cardColor": "#e0031d"
+  }
+]

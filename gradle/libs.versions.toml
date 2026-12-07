@@ -18,6 +18,8 @@ ktor = "3.6.2"
 kotlin = "2.4.21"
 ksp = "2.3.10"
 landscapist = "2.13.2"
+coil3 = "3.6.3"
+window-core = "1.5.0"
 activity-compose = "1.13.0"
 navigation = "1.2.0"
 kmpalette = "3.1.0"
@@ -81,6 +83,9 @@ colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", vers
 ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
 landscapist-coil = { module = "com.github.skydoves:landscapist-coil3", version.ref = "landscapist" }
 landscapist-placeholder = { module = "com.github.skydoves:landscapist-placeholder", version.ref = "landscapist" }
+coil3 = { module = "io.coil-kt.coil3:coil", version.ref = "coil3" }
+coil3-core = { module = "io.coil-kt.coil3:coil-core", version.ref = "coil3" }
+androidx-window-core = { module = "androidx.window:window-core", version.ref = "window-core" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
