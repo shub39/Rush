@@ -224,8 +224,7 @@ private fun WideSavedPage(
                 SavedSongsPane(
                     state = state,
                     contentPadding = paddingValues,
-                    extraPadding =
-                        LazierDefaults.pagePadding(navBarClearance = PageInsets.NavBarHeight),
+                    extraPadding = LazierDefaults.pagePadding(),
                     blur = LazierBlur.None,
                     onAction = onAction,
                     onNavigateToLyrics = onNavigateToLyrics,
@@ -329,8 +328,7 @@ private fun CompactSavedPage(
             SavedSongsPane(
                 state = state,
                 contentPadding = paddingValues,
-                extraPadding =
-                    LazierDefaults.pagePadding(navBarClearance = PageInsets.NavBarHeight),
+                extraPadding = LazierDefaults.pagePadding(),
                 blur = LazierBlur.Top,
                 onAction = onAction,
                 onNavigateToLyrics = onNavigateToLyrics,
