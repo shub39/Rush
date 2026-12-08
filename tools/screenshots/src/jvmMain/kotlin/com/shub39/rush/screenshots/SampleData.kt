@@ -83,7 +83,6 @@ object SampleData {
     private const val DEFTONES_SATURDAY_NIGHT_WRIST =
         "https://is1-ssl.mzstatic.com/image/thumb/Music/14/fb/a8/mzi.fyjrjjzn.jpg/600x600bb.jpg"
 
-    // STARFUCKER is not on the iTunes catalogue; a Slayyyter single stands in for it.
     private const val SLAY_YYTER_ART =
         "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b5/44/54/" +
             "b54454c3-e33a-40aa-de26-f85a98f432da/196873408217.jpg/600x600bb.jpg"

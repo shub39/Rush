@@ -18,7 +18,7 @@ package com.shub39.rush.screenshots
 
 import java.io.File
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -69,7 +69,7 @@ class ArtworkCache(
 
     private fun download(url: String, target: File) {
         val connection =
-            (URL(url).openConnection() as HttpURLConnection).apply {
+            (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = CONNECT_TIMEOUT_MILLIS
                 readTimeout = READ_TIMEOUT_MILLIS
                 instanceFollowRedirects = true

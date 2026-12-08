@@ -38,8 +38,9 @@ kotlin {
             implementation(projects.shared.core)
             implementation(projects.shared.ui)
 
-            implementation(compose.desktop.currentOs)
-            implementation(compose.components.resources)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
 
             implementation(libs.compose.material3)
             implementation(libs.compose.windowsizeclass)
