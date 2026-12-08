@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.5.4
+- Fixed Misc UI issues
+
 ## 7.5.3
 - Fixed crashes on exporting lyrics
 
@@ -13,7 +16,7 @@
 - Improved search sheet UX by @a-mandala
 
 ## 7.5.0
-- Fixed mismatches between landscsape and portrait versions of screens
+- Fixed mismatches between landscape and portrait versions of screens
 - Fixed Share Cards appearing minimized
 - Improved animations and navigation
 - Improved landscape experience
