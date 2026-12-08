@@ -139,11 +139,6 @@ private fun warmCoil(artUris: List<String>) {
     }
 }
 
-private fun readResource(name: String): String =
-    checkNotNull(SampleData::class.java.getResourceAsStream(name)) { "Missing resource $name" }
-        .bufferedReader()
-        .use { it.readText() }
-
 /**
  * The Gradle `run` task starts in the module directory, so the repository root is the closest
  * parent that contains `settings.gradle.kts`.

@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.window.core.layout.WindowSizeClass
 import com.shub39.rush.shared.core.dataclasses.ExtractedColors
-import com.shub39.rush.shared.core.dataclasses.Lyric
 import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.dataclasses.Song
 import com.shub39.rush.shared.core.dataclasses.SongDetails
@@ -44,8 +43,10 @@ import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
 import com.shub39.rush.shared.ui.lyrics.LyricsState
 import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
+import com.shub39.rush.shared.ui.lyrics.parseLyrics
 import com.shub39.rush.shared.ui.lyrics.section.LyricsCustomisationsPageContent
 import com.shub39.rush.shared.ui.lyrics.section.LyricsPageContent
+import com.shub39.rush.shared.ui.lyrics.toSongUi
 import com.shub39.rush.shared.ui.saved.SavedPage
 import com.shub39.rush.shared.ui.saved.SavedPageState
 import com.shub39.rush.shared.ui.session.SessionState
@@ -56,10 +57,11 @@ import com.shub39.rush.shared.ui.share.component.SharePageEdit
 /**
  * A demo song with everything the marketing frames need.
  *
- * [remoteArtUrl] is turned into a local `file:` URI by [ArtworkCache] before rendering, so a render
- * never depends on the network being up. [cardColor] is the album colour that the app would
- * normally extract from the artwork; it is hard coded so that a re-render never changes the tint of
- * a frame.
+ * The fixtures are real songs taken from the app's library and stored in `sample_songs.json`, see
+ * [SampleSongResource]. [remoteArtUrl] is turned into a local `file:` URI by [ArtworkCache] before
+ * rendering, so a render never depends on the network being up. [cardColor] is the album colour
+ * that the app would normally extract from the artwork; it is stored in the resource so that a
+ * re-render never changes the tint of a frame.
  */
 data class SampleSong(
     val key: String,
@@ -68,214 +70,57 @@ data class SampleSong(
     val album: String,
     val remoteArtUrl: String?,
     val cardColor: Int,
-    val lyrics: List<String>,
-    val syncedLyrics: List<Lyric> = emptyList(),
+    /** Plain lyrics with blank lines between the stanzas, exactly as [Song.lyrics] stores them. */
+    val lyrics: String,
+    /** Time coded lyrics in LRC format, null when the song has none. */
+    val syncedLyrics: String? = null,
     val artUrl: String? = remoteArtUrl,
-)
+) {
 
-/** Hand written fixtures: no Koin, no view models, no playback session. */
+    /** First line of the song, the one the share cards quote. */
+    val firstLine: String
+        get() = lyrics.lineSequence().firstOrNull { it.isNotBlank() } ?: title
+
+    /** The [Song] row behind this fixture, so frames go through the same mappers as the app. */
+    fun toSong(id: Long = key.hashCode().toLong(), dateAdded: Long = 0L): Song =
+        Song(
+            id = id,
+            title = title,
+            artists = artists,
+            lyrics = lyrics,
+            album = album,
+            sourceUrl = "",
+            artUrl = artUrl,
+            geniusLyrics = null,
+            syncedLyrics = syncedLyrics,
+            ttmlLyrics = null,
+            dateAdded = dateAdded,
+        )
+}
+
+/** Fixtures from `sample_songs.json`: no Koin, no view models, no playback session. */
 object SampleData {
 
-    private const val WEEKND_AFTER_HOURS =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2b/b9/fe/" +
-            "2bb9fef5-d7f3-8345-25a9-db0e79fde4e4/20UMGIM11048.rgb.jpg/600x600bb.jpg"
+    private val file: SampleSongsFile by lazy {
+        parseSampleSongs(readResource(SAMPLE_SONGS_RESOURCE))
+    }
 
-    private const val DEFTONES_SATURDAY_NIGHT_WRIST =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music/14/fb/a8/mzi.fyjrjjzn.jpg/600x600bb.jpg"
-
-    private const val SLAY_YYTER_ART =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b5/44/54/" +
-            "b54454c3-e33a-40aa-de26-f85a98f432da/196873408217.jpg/600x600bb.jpg"
-
-    private const val BLADEE_SPIDERR =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/9d/3a/7b/" +
-            "9d3a7b6d-d3b1-cb4f-75b4-34c99d9aa3a4/8720766426693.png/600x600bb.jpg"
-
-    private const val OWUSU_SMILING_WITH_NO_TEETH =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/22/c2/c5/" +
-            "22c2c540-f361-fc78-7fcd-d9da6bedd3a5/197190802900.jpg/600x600bb.jpg"
-
-    private const val WIZARD_DOPETHRONE =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fe/4b/76/" +
-            "fe4b76d0-7545-d93b-8ffc-5c2dc0702298/889176384448.jpg/600x600bb.jpg"
-
-    private const val ACID_BATH_KITE_STRING =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/45/5e/33/" +
-            "455e3399-5760-30ad-fabb-eeb3851a2dfd/888880845054.jpg/600x600bb.jpg"
-
-    private const val PORTRAYAL_OF_GUILT_ART =
-        "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/7f/4c/64/" +
-            "7f4c6490-3370-057b-ab78-e2c96392b218/37619.jpg/600x600bb.jpg"
-
-    val songs: Map<String, SampleSong> =
-        listOf(
-                SampleSong(
-                    key = "snowchild",
-                    title = "Snowchild",
-                    artists = "The Weeknd",
-                    album = "After Hours",
-                    remoteArtUrl = WEEKND_AFTER_HOURS,
-                    cardColor = 0x601018,
-                    lyrics =
-                        listOf(
-                            "I used to pray when I was 16",
-                            "If I didn't make it, then I'd probably make my wrist bleed",
-                            "Not to mislead, turn my nightmares into big dreams",
-                            "Whole squad mobbing even though we only six deep",
-                            "I was never blessed with any patience",
-                            "Goin' on tour is my vacation",
-                            "Every month, another accusation",
-                            "Only thing I'm phobic of is failing",
-                        ),
-                ),
-                SampleSong(
-                    key = "killswitch",
-                    title = "Killswitch",
-                    artists = "Bladee",
-                    album = "Spiderr",
-                    remoteArtUrl = BLADEE_SPIDERR,
-                    cardColor = 0x356DCC,
-                    lyrics =
-                        listOf(
-                            "Then get round to finish it",
-                            "Dyslexic, illiterate",
-                            "Stop acting belligerent",
-                            "I'm literally innocent, consider it",
-                            "I accept my hand, let me be sick",
-                            "If that's what it takes, it might help with the thesis",
-                            "Trust is a burden, keep my distance",
-                        ),
-                ),
-                SampleSong(
-                    key = "kimdracula",
-                    title = "Kimdracula",
-                    artists = "Deftones",
-                    album = "Saturday Night Wrist",
-                    remoteArtUrl = DEFTONES_SATURDAY_NIGHT_WRIST,
-                    cardColor = 0x102018,
-                    lyrics =
-                        listOf(
-                            "I, I really wish",
-                            "These snakes were your arms",
-                            "I, I really wish",
-                            "You could make up your mind",
-                            "No, no secret, no, no secret",
-                            "Don't blink tonight",
-                            "The earth will see our eyes",
-                        ),
-                    syncedLyrics =
-                        listOf(
-                            Lyric(0, "I, I really wish"),
-                            Lyric(6_000, "These snakes were your arms"),
-                            Lyric(12_000, "I, I really wish"),
-                            Lyric(18_000, "Don't blink tonight"),
-                            Lyric(24_000, "The earth will see our eyes"),
-                            Lyric(30_000, "Don't blink tonight"),
-                            Lyric(36_000, "You could make up your mind"),
-                            Lyric(42_000, "Way, way"),
-                        ),
-                ),
-                SampleSong(
-                    key = "beatUpChanel",
-                    title = "BEAT UP CHANEL$",
-                    artists = "Slayyyter",
-                    album = "STARFUCKER",
-                    remoteArtUrl = SLAY_YYTER_ART,
-                    cardColor = 0xA81809,
-                    lyrics =
-                        listOf(
-                            "i wanna dye my hair every pretty shade of pastel",
-                            "beat up chanel, i could be your new bitch",
-                            "you said you loved me, but you're full of shit",
-                        ),
-                ),
-                SampleSong(
-                    key = "otherBlackDog",
-                    title = "The Other Black Dog",
-                    artists = "Genesis Owusu",
-                    album = "Smiling With No Teeth",
-                    remoteArtUrl = OWUSU_SMILING_WITH_NO_TEETH,
-                    cardColor = 0xE0031D,
-                    lyrics =
-                        listOf(
-                            "A tale of black dogs with golden leashes,",
-                            "Dead in a ditch, so the story goes",
-                            "I've been running with the wrong crowd again",
-                        ),
-                ),
-                SampleSong(
-                    key = "crank",
-                    title = "CRANK",
-                    artists = "Slayyyter",
-                    album = "STARFUCKER",
-                    remoteArtUrl = SLAY_YYTER_ART,
-                    cardColor = 0xA81809,
-                    lyrics = listOf("Crank, crank, crank"),
-                ),
-                SampleSong(
-                    key = "untitled",
-                    title = "Untitled",
-                    artists = "Portrayal of Guilt",
-                    album = "Portrayal of Guilt",
-                    remoteArtUrl = PORTRAYAL_OF_GUILT_ART,
-                    cardColor = 0x2B2B2B,
-                    lyrics = listOf("Untitled"),
-                ),
-                SampleSong(
-                    key = "funeralopolis",
-                    title = "Funeralopolis",
-                    artists = "Electric Wizard",
-                    album = "Dopethrone",
-                    remoteArtUrl = WIZARD_DOPETHRONE,
-                    cardColor = 0x3A2A12,
-                    lyrics = listOf("Funeralopolis"),
-                ),
-                SampleSong(
-                    key = "screamOfTheButterfly",
-                    title = "Scream of the Butterfly",
-                    artists = "Acid Bath",
-                    album = "When the Kite String Pops",
-                    remoteArtUrl = ACID_BATH_KITE_STRING,
-                    cardColor = 0x2A2A2E,
-                    lyrics = listOf("Scream of the Butterfly"),
-                ),
-            )
-            .associateBy { it.key }
+    val songs: Map<String, SampleSong> by lazy {
+        file.songs.associate { it.key to it.toSampleSong() }
+    }
 
     /** Order of the songs on the saved page demo. */
-    private val savedOrder =
-        listOf(
-            "beatUpChanel",
-            "crank",
-            "untitled",
-            "funeralopolis",
-            "killswitch",
-            "screamOfTheButterfly",
-            "snowchild",
-            "kimdracula",
-            "otherBlackDog",
-        )
+    private val savedOrder: List<String> by lazy { file.savedOrder.ifEmpty { songs.keys.toList() } }
 
-    fun song(key: String): SampleSong = songs[key] ?: error("Unknown demo song '$key'")
+    fun song(key: String): SampleSong =
+        songs[key] ?: error("Unknown demo song '$key', see sample_songs.json")
 
-    fun songUi(song: SampleSong): SongUi =
-        SongUi(
-            id = song.key.hashCode().toLong(),
-            title = song.title,
-            artists = song.artists,
-            album = song.album,
-            sourceUrl = "",
-            artUrl = song.artUrl,
-            lyrics = song.lyrics.toLyricEntries(),
-            syncedLyrics = song.syncedLyrics.takeIf { it.isNotEmpty() },
-            geniusLyrics = null,
-            ttmlLyrics = null,
-        )
+    fun songUi(song: SampleSong): SongUi = song.toSong().toSongUi()
 
     /** Album colours are literal (never extracted) so that a render is stable. */
     fun extractedColors(frame: FrameConfig, song: SampleSong?): ExtractedColors {
-        val card = frame.cardColor?.let { it.toColour().toArgb() } ?: song?.cardColor
-        val content = frame.cardContent?.let { it.toColour().toArgb() } ?: WHITE
+        val card = frame.cardColor?.toColour()?.toArgb() ?: song?.cardColor
+        val content = frame.cardContent?.toColour()?.toArgb() ?: WHITE
         val background = card ?: DEFAULT_CARD
         return ExtractedColors(
             cardBackgroundDominant = background,
@@ -298,7 +143,7 @@ object SampleData {
                     song = ui,
                     source = Sources.LRCLIB,
                     sync = synced,
-                    syncedAvailable = song.syncedLyrics.isNotEmpty(),
+                    syncedAvailable = song.syncedLyrics != null,
                     selectedLines =
                         selectedLines
                             .sorted()
@@ -329,7 +174,7 @@ object SampleData {
                     album = song.album,
                     artUrl = song.artUrl.orEmpty(),
                 ),
-            selectedLines = mapOf(0 to song.lyrics.first()),
+            selectedLines = mapOf(0 to song.firstLine),
             extractedColors = extractedColors(frame, song),
             cardColors = CardColors.VIBRANT,
             cardTheme = frame.cardTheme.toCardTheme(),
@@ -340,20 +185,8 @@ object SampleData {
     fun savedPageState(): SavedPageState {
         val songs =
             savedOrder.mapIndexed { index, key ->
-                val song = song(key)
-                Song(
-                    id = index.toLong(),
-                    title = song.title,
-                    artists = song.artists,
-                    lyrics = song.lyrics.joinToString("\n"),
-                    album = song.album,
-                    sourceUrl = "",
-                    artUrl = song.artUrl,
-                    geniusLyrics = null,
-                    syncedLyrics = null,
-                    ttmlLyrics = null,
-                    dateAdded = index.toLong(),
-                )
+                // The saved page lists the songs by the time they were added, newest first.
+                song(key).toSong(id = index.toLong(), dateAdded = (savedOrder.size - index).toLong())
             }
         return SavedPageState(
             songsByTime = songs,
@@ -362,14 +195,11 @@ object SampleData {
         )
     }
 
-    private val WHITE: Int = 0xFFFFFFFF.toInt()
+    private const val WHITE: Int = 0xFFFFFFFF.toInt()
     private const val DEFAULT_CARD: Int = 0x282828
     private const val LYRICS_FONT_SIZE: Float = 35f
     private const val LYRICS_LINE_HEIGHT: Float = 39f
 }
-
-private fun List<String>.toLyricEntries(): List<Map.Entry<Int, String>> =
-    withIndex().associate { (index, line) -> index to line }.entries.toList()
 
 private fun String?.toLyricsBackground(): LyricsBackground =
     LyricsBackground.entries.firstOrNull { it.name.equals(this, ignoreCase = true) }
@@ -387,10 +217,21 @@ private fun PaneSizeClass(width: Int, height: Int, content: @Composable () -> Un
     )
 }
 
+/**
+ * Position the synced frame is paused at.
+ *
+ * The fixtures keep the real timings of the song, so the position is taken from the lyrics rather
+ * than being a constant: [SYNC_LINE] lines in, which is where the frame reads best.
+ */
+private fun SampleSong?.syncPositionMs(): Long =
+    this?.syncedLyrics?.let(::parseLyrics)?.getOrNull(SYNC_LINE)?.time ?: DEFAULT_SYNC_POSITION_MS
+
 /** Renders the app screen of [frame] inside the marketing frame panel. */
 @Composable
 fun FrameScreen(frame: FrameConfig, song: SampleSong?) {
-    val playback = PlaybackInfo(position = SYNC_POSITION_MS, speed = 0f)
+    // A playing session: the synced lyrics only follow the playback position when the speed is not
+    // zero, so a paused frame would leave the highlighted line wherever the list happens to start.
+    val playback = PlaybackInfo(position = song.syncPositionMs(), speed = 1f)
 
     when (frame.screen) {
         ScreenKind.LYRICS_PLAIN ->
@@ -522,5 +363,6 @@ private fun CustomisationScreen(frame: FrameConfig, song: SampleSong?) {
     )
 }
 
-private const val SYNC_POSITION_MS = 26_000L
+private const val SYNC_LINE = 6
+private const val DEFAULT_SYNC_POSITION_MS = 26_000L
 private const val CUSTOMISATION_SPLIT = 0.62f

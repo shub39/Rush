@@ -122,6 +122,7 @@ fun MarketingFrame(
                     color = headlineColor,
                     fontSize = headlineSize,
                     fontFamily = flexFontRounded(),
+                    letterSpacing = 0.sp,
                     maxLines = 1,
                     modifier = Modifier.padding(start = sideMargin, top = headlineTop),
                 )
