@@ -197,8 +197,8 @@ object SampleData {
 
     private const val WHITE: Int = 0xFFFFFFFF.toInt()
     private const val DEFAULT_CARD: Int = 0x282828
-    private const val LYRICS_FONT_SIZE: Float = 35f
-    private const val LYRICS_LINE_HEIGHT: Float = 39f
+    private const val LYRICS_FONT_SIZE: Float = 40f
+    private const val LYRICS_LINE_HEIGHT: Float = 45f
 }
 
 private fun String?.toLyricsBackground(): LyricsBackground =
@@ -363,6 +363,6 @@ private fun CustomisationScreen(frame: FrameConfig, song: SampleSong?) {
     )
 }
 
-private const val SYNC_LINE = 6
+private const val SYNC_LINE = 2
 private const val DEFAULT_SYNC_POSITION_MS = 26_000L
 private const val CUSTOMISATION_SPLIT = 0.62f
