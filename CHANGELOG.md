@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.5.4
+- Fixed Misc UI issues
+
 ## 7.5.3
 - Fixed crashes on exporting lyrics
 
@@ -13,7 +16,7 @@
 - Improved search sheet UX by @a-mandala
 
 ## 7.5.0
-- Fixed mismatches between landscsape and portrait versions of screens
+- Fixed mismatches between landscape and portrait versions of screens
 - Fixed Share Cards appearing minimized
 - Improved animations and navigation
 - Improved landscape experience
@@ -224,7 +227,7 @@
 
 ## 5.5.0
 - Translation updates
-- Redid all icons. [reason](https://x.com/riggaroo/status/1971485475866341530?s=20)
+- Redid all icons. [reason](https://x.com/riggaroo/status/1971485475866341530)
 - Fixed Synced lyrics anchoring to the bottom (#199)
 - Added Scale to the current synced lyric
 - Added google sans font (#206)

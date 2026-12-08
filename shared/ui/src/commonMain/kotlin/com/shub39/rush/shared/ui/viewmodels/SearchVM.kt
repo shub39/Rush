@@ -18,9 +18,7 @@ package com.shub39.rush.shared.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.rush.shared.core.AnalyticsEvent
 import com.shub39.rush.shared.core.Result
-import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper
 import com.shub39.rush.shared.core.interfaces.SongRepository
 import com.shub39.rush.shared.ui.errorStringRes
 import com.shub39.rush.shared.ui.searchsheet.SearchSheetAction
@@ -45,7 +43,6 @@ import org.koin.core.annotation.Provided
 class SearchVM(
     private val sessionController: SessionController,
     @Provided private val repo: SongRepository,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SearchSheetState())
     val state = _state
@@ -54,7 +51,6 @@ class SearchVM(
     private val query = MutableStateFlow("")
 
     init {
-        analytics.trackEvent(AnalyticsEvent.SEARCH_OPENED, emptyMap())
         observeQuery()
     }
 

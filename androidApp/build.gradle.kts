@@ -14,8 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -25,8 +23,8 @@ plugins {
 }
 
 val appName = "Rush"
-val appVersionName = "7.5.3"
-val appVersionCode = 7530
+val appVersionName = "7.5.4"
+val appVersionCode = 7540
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
@@ -80,24 +78,9 @@ android {
 
     productFlavors {
         create("play") {
-            val localProperties = Properties()
-            val localFile = rootProject.file("local.properties")
-
-            if (localFile.exists()) localProperties.load(localFile.inputStream())
-
-            val postHogApiKey = localProperties.getProperty("POSTHOG_API_KEY") ?: ""
-            val postHogHost = localProperties.getProperty("POSTHOG_HOST") ?: ""
-
-            if (postHogHost.isBlank() || postHogApiKey.isBlank()) {
-                println("WARNING: POSTHOG_API_KEY and POSTHOG_HOST must be set in local.properties")
-            }
-
             dimension = "version"
             applicationIdSuffix = ".play"
             versionNameSuffix = "-play"
-
-            buildConfigField("String", "POSTHOG_API_KEY", "\"$postHogApiKey\"")
-            buildConfigField("String", "POSTHOG_HOST", "\"$postHogHost\"")
         }
         create("foss") { dimension = "version" }
     }
@@ -159,7 +142,6 @@ dependencies {
 
     "playImplementation"(libs.purchases.ui)
     "playImplementation"(libs.purchases)
-    "playImplementation"(libs.posthog)
 
     implementation(libs.compose.material3)
     implementation(libs.compose.components.resources)

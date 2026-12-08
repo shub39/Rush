@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,7 +32,6 @@ import rush.shared.ui.generated.resources.*
 val TYPOGRAPHY = Typography()
 
 @Composable
-@OptIn(ExperimentalTextApi::class)
 fun flexFontEmphasis(
     slant: Float = 0f,
     fontWeight: Int = 1000,
@@ -52,7 +50,6 @@ fun flexFontEmphasis(
     )
 
 @Composable
-@OptIn(ExperimentalTextApi::class)
 fun flexFontRounded(): FontFamily =
     FontFamily(
         Font(

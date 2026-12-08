@@ -1,0 +1,118 @@
+[
+  {
+    "file": "1.png",
+    "headline": "View Lyrics",
+    "screen": "LYRICS_PLAIN",
+    "song": "bringMeToLife",
+    "layout": "PHONE",
+    "background": "#cfe0f5",
+    "headlineColor": "#0d2a4d",
+    "cardColor": "#2f4e72",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "2.png",
+    "headline": "Copy Lyrics",
+    "screen": "LYRICS_SELECTED",
+    "song": "diamondEyes",
+    "layout": "PHONE",
+    "background": "#c3d4ea",
+    "headlineColor": "#0a1524",
+    "cardColor": "#16263c",
+    "lyricsBackground": "ALBUM_ART"
+  },
+  {
+    "file": "3.png",
+    "headline": "Synced",
+    "screen": "LYRICS_SYNCED",
+    "song": "fearOfTheDark",
+    "layout": "PHONE",
+    "background": "#c2e8f7",
+    "headlineColor": "#06303f",
+    "cardColor": "#0a6e92",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "4.png",
+    "headline": "Share Lyrics",
+    "screen": "SHARE",
+    "song": "afterDark",
+    "layout": "PHONE",
+    "cardTheme": "MESSY",
+    "background": "#f6cccb",
+    "headlineColor": "#39070a",
+    "cardColor": "#8c1a1e"
+  },
+  {
+    "file": "5.png",
+    "headline": "Customize",
+    "screen": "CUSTOMISATION",
+    "song": "theOneThatGotAway",
+    "layout": "PHONE",
+    "background": "#f2e3cf",
+    "headlineColor": "#33220f",
+    "cardColor": "#6b4a32"
+  },
+  {
+    "file": "6.png",
+    "headline": "No Ads",
+    "screen": "SAVED",
+    "layout": "PHONE",
+    "background": "#ece4d9",
+    "headlineColor": "#241c14"
+  },
+  {
+    "file": "7.png",
+    "headline": "View Lyrics",
+    "screen": "LYRICS_PLAIN",
+    "song": "bringMeToLife",
+    "layout": "WIDE",
+    "background": "#cfe0f5",
+    "headlineColor": "#0d2a4d",
+    "cardColor": "#2f4e72",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "8.png",
+    "headline": "Copy Lyrics",
+    "screen": "LYRICS_SELECTED",
+    "song": "diamondEyes",
+    "layout": "WIDE",
+    "background": "#c3d4ea",
+    "headlineColor": "#0a1524",
+    "cardColor": "#16263c",
+    "lyricsBackground": "ALBUM_ART"
+  },
+  {
+    "file": "9.png",
+    "headline": "Synced",
+    "screen": "LYRICS_SYNCED",
+    "song": "fearOfTheDark",
+    "layout": "WIDE",
+    "background": "#c2e8f7",
+    "headlineColor": "#06303f",
+    "cardColor": "#0a6e92",
+    "lyricsBackground": "SOLID_COLOR"
+  },
+  {
+    "file": "10.png",
+    "headline": "Share Lyrics",
+    "screen": "SHARE_EDIT",
+    "song": "afterDark",
+    "layout": "WIDE",
+    "cardTheme": "MESSY",
+    "background": "#efb6b4",
+    "headlineColor": "#2f0608",
+    "cardColor": "#8c1a1e"
+  },
+  {
+    "file": "11.png",
+    "headline": "Customize",
+    "screen": "CUSTOMISATION",
+    "song": "theOneThatGotAway",
+    "layout": "WIDE",
+    "background": "#e8d3b8",
+    "headlineColor": "#33220f",
+    "cardColor": "#6b4a32"
+  }
+]

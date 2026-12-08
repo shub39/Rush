@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shub39.rush.shared.ui.LocalWindowSizeClass
+import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.rush.shared.ui.progressiveBlurPossible
 
 /** Space reserved by the app chrome that is drawn on top of the page content. */
@@ -52,19 +54,27 @@ object LazierDefaults {
     private val EdgeBlur: Dp = 24.dp
 
     /**
-     * Edge padding of a page plus clearance for the chrome that overlays the content, for example
-     * the floating toolbar of the saved page.
-     *
-     * @param navBarClearance bottom space taken by an overlaid bottom bar, or zero when the page
-     *   has none.
+     * Bottom space taken by the navigation bar that overlays the page, or zero when the navigation
+     * rail is used instead.
      */
     @Composable
-    fun pagePadding(navBarClearance: Dp = 0.dp): PaddingValues =
+    fun navBarClearance(): Dp =
+        if (LocalWindowSizeClass.current.isWidthCompact()) PageInsets.NavBarHeight else 0.dp
+
+    @Composable
+    fun appBarClearance(): Dp = if (LocalWindowSizeClass.current.isWidthCompact()) 6.dp else 0.dp
+
+    /**
+     * Edge padding of a page plus clearance for the chrome that overlays the content, for example
+     * the floating toolbar of the saved page.
+     */
+    @Composable
+    fun pagePadding(): PaddingValues =
         PaddingValues(
             start = PageInsets.Edge,
             end = PageInsets.Edge,
-            top = PageInsets.Edge,
-            bottom = PageInsets.Edge + navBarClearance,
+            top = PageInsets.Edge + appBarClearance(),
+            bottom = PageInsets.Edge + navBarClearance(),
         )
 
     /**
@@ -74,10 +84,9 @@ object LazierDefaults {
     @Composable
     fun contentPaddingWith(
         scaffoldPadding: PaddingValues,
-        navBarClearance: Dp = 0.dp,
     ): PaddingValues {
         val direction = LocalLayoutDirection.current
-        val page = pagePadding(navBarClearance)
+        val page = pagePadding()
 
         return PaddingValues(
             start =

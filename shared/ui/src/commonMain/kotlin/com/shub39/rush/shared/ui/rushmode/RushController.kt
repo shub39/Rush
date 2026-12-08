@@ -16,11 +16,9 @@
  */
 package com.shub39.rush.shared.ui.rushmode
 
-import com.shub39.rush.shared.core.AnalyticsEvent
 import com.shub39.rush.shared.core.Result
 import com.shub39.rush.shared.core.dataclasses.SearchResult
 import com.shub39.rush.shared.core.dataclasses.SongMeta
-import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper
 import com.shub39.rush.shared.core.interfaces.MediaAccessChecker
 import com.shub39.rush.shared.core.interfaces.OtherPreferences
 import com.shub39.rush.shared.core.interfaces.SongRepository
@@ -64,7 +62,6 @@ class RushController(
     private val prefs: OtherPreferences,
     private val session: SessionController,
     private val mediaAccessChecker: MediaAccessChecker,
-    private val analytics: AnalyticsWrapper,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(RushState())
@@ -126,8 +123,6 @@ class RushController(
     }
 
     private suspend fun setEnabled(enabled: Boolean) {
-        analytics.trackEvent(AnalyticsEvent.RUSH_MODE_TOGGLED, mapOf("enabled" to enabled))
-
         prefs.updateRushMode(enabled)
 
         if (enabled) {
@@ -156,7 +151,6 @@ class RushController(
 
                     if (granted) {
                         mediaAccess.value = true
-                        analytics.trackEvent(AnalyticsEvent.NOTIFICATION_ACCESS_GRANTED, emptyMap())
                         mediaAccessChecker.redirectToApp()
                         break
                     }
@@ -217,9 +211,9 @@ class RushController(
 
         val loaded =
             if (fromLocal) {
-                session.loadSaved(match.id, origin = "rush_saved", autoSync = true)
+                session.loadSaved(match.id, autoSync = true)
             } else {
-                session.loadRemote(match, origin = "rush_online", autoSync = true)
+                session.loadRemote(match, autoSync = true)
             }
 
         if (loaded) {

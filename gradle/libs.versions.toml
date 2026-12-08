@@ -5,21 +5,21 @@ targetSdk = "37"
 compileSdk = "37"
 accompanist = "0.37.3"
 colorpicker = "1.3.0"
-compose-multiplatform = "1.13.0-rc01"
-compose-windowsizeclass = "1.9.0"
-material3 = "1.13.0-rc01"
+compose-multiplatform = "1.13.0"
 filekit = "0.17.1"
 materialkolor = "5.0.1"
 splashscreen = "1.2.0"
 androidx-test-runner = "1.7.0"
 datastore = "1.3.0"
 koin = "4.2.2"
-koin-plugin = "1.2.3"
+koin-plugin = "1.3.0-Beta1"
 ksoup = "0.2.6"
 ktor = "3.6.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.10"
 landscapist = "2.13.2"
+coil3 = "3.7.0"
+window-core = "1.5.1"
 activity-compose = "1.13.0"
 navigation = "1.2.0"
 kmpalette = "3.1.0"
@@ -28,7 +28,7 @@ serialization = "1.13.0"
 androidx-lifecycle = "2.11.0"
 zoomable = "2.16.0"
 coroutines = "1.11.0"
-purchases = "11.5.0"
+purchases = "11.7.0"
 junit = "4.13.2"
 junit-version = "1.3.0"
 spotless = "8.12.0"
@@ -37,19 +37,18 @@ build-config = "6.1.2"
 sqlite = "2.7.1"
 nucleus = "1.15.7"
 navigation-adaptive = "1.3.0"
-posthog = "4.1.0"
 #skie = "0.10.14"
 
 [libraries]
 # CMP
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
 compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
-compose-windowsizeclass = { module = "org.jetbrains.compose.material3:material3-window-size-class", version.ref = "compose-windowsizeclass" }
+compose-windowsizeclass = { module = "org.jetbrains.compose.material3:material3-window-size-class", version.ref = "compose-multiplatform" }
 
 # Android
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -84,6 +83,9 @@ colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", vers
 ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
 landscapist-coil = { module = "com.github.skydoves:landscapist-coil3", version.ref = "landscapist" }
 landscapist-placeholder = { module = "com.github.skydoves:landscapist-placeholder", version.ref = "landscapist" }
+coil3 = { module = "io.coil-kt.coil3:coil", version.ref = "coil3" }
+coil3-core = { module = "io.coil-kt.coil3:coil-core", version.ref = "coil3" }
+androidx-window-core = { module = "androidx.window:window-core", version.ref = "window-core" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization"}
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
@@ -91,7 +93,6 @@ accompanist-permissions = { module = "com.google.accompanist:accompanist-permiss
 kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
-posthog = { module = "com.posthog:posthog-android", version.ref = "posthog" }
 
 # Ktor
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }

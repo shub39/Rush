@@ -231,10 +231,7 @@ fun SharePageContent(
                         onClick = {
                             val graphicsLayer =
                                 if (state.fullScreen) fullScreenGraphicsLayer else cardGraphicsLayer
-                            scope.launch {
-                                onAction(SharePageAction.OnShare)
-                                onSaveImage(graphicsLayer.toImageBitmap())
-                            }
+                            scope.launch { onSaveImage(graphicsLayer.toImageBitmap()) }
                         }
                     ) {
                         Icon(
@@ -243,12 +240,7 @@ fun SharePageContent(
                         )
                     }
 
-                    ShareButton(
-                        onClick = {
-                            onAction(SharePageAction.OnShare)
-                            onShareImage()
-                        }
-                    )
+                    ShareButton(onClick = { onShareImage() })
 
                     AnimatedVisibility(
                         visible = state.cardTheme in listOf(CardTheme.RUSHED, CardTheme.ALBUM_ART),

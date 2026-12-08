@@ -66,8 +66,6 @@ jobs:
       - name: Inject Genius API Key
         run: |
           echo "GENIUS_API_PRIVATE=${{ secrets.GENIUS_API_PRIVATE }}" >> local.properties
-          echo "POSTHOG_API_KEY=${{ secrets.POSTHOG_API_KEY }}" >> local.properties
-          echo "POSTHOG_HOST=${{ secrets.POSTHOG_HOST }}" >> local.properties
 
       - name: Build with Gradle
         run: |
