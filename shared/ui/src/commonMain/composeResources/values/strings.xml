@@ -121,4 +121,6 @@
     <string name="no_thanks">No thanks</string>
     <string name="notification_access_needed">Notification Access Needed</string>
     <string name="notification_access_needed_info">Notification access is required for Rush Mode to automatically change songs and for Synced Lyrics.</string>
+    <string name="progressive_blur">Progressive blur</string>
+    <string name="progressive_blur_desc">Fade content out behind the top bar.</string>
 </resources>

@@ -186,7 +186,8 @@ object SampleData {
         val songs =
             savedOrder.mapIndexed { index, key ->
                 // The saved page lists the songs by the time they were added, newest first.
-                song(key).toSong(id = index.toLong(), dateAdded = (savedOrder.size - index).toLong())
+                song(key)
+                    .toSong(id = index.toLong(), dateAdded = (savedOrder.size - index).toLong())
             }
         return SavedPageState(
             songsByTime = songs,

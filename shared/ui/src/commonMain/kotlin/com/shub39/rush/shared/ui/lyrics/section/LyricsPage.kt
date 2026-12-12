@@ -92,6 +92,7 @@ import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.CardColors
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
+import com.shub39.rush.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.LyricsMaxWidth
 import com.shub39.rush.shared.ui.RushPreviewWrapper
@@ -166,6 +167,7 @@ fun LyricsPageContent(
     PageFill(modifier = modifier) {
         val lazyListState = rememberLazyListState()
         val windowSizeClass = LocalWindowSizeClass.current
+        val progressiveBlur = LocalProgressiveBlurEnabled.current
 
         val (cardBackground, cardContent) = getCardColors(state)
         val (hypnoticColor1, hypnoticColor2) = getHypnoticColors(state)
@@ -417,7 +419,9 @@ fun LyricsPageContent(
                                                     Modifier.weight(1f).conditional(
                                                         !state.fitToScreen
                                                     ) {
-                                                        fadeTopToBottom()
+                                                        fadeTopToBottom(
+                                                            progressiveBlur = progressiveBlur
+                                                        )
                                                     },
                                                 onOpenSearchSheet = onOpenSearchSheet,
                                                 fitInsets =
@@ -433,7 +437,11 @@ fun LyricsPageContent(
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
-                                                modifier = Modifier.weight(1f).fadeTopToBottom(),
+                                                modifier =
+                                                    Modifier.weight(1f)
+                                                        .fadeTopToBottom(
+                                                            progressiveBlur = progressiveBlur
+                                                        ),
                                             )
                                         } else if (lyricsState.song.syncedLyrics != null) {
                                             LineSyncedLyrics(
@@ -442,7 +450,11 @@ fun LyricsPageContent(
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
-                                                modifier = Modifier.weight(1f).fadeTopToBottom(),
+                                                modifier =
+                                                    Modifier.weight(1f)
+                                                        .fadeTopToBottom(
+                                                            progressiveBlur = progressiveBlur
+                                                        ),
                                             )
                                         }
                                     } else {
@@ -543,7 +555,10 @@ fun LyricsPageContent(
                                                         Modifier.weight(1f)
                                                             .fillMaxHeight()
                                                             .conditional(!state.fitToScreen) {
-                                                                fadeTopToBottom()
+                                                                fadeTopToBottom(
+                                                                    progressiveBlur =
+                                                                        progressiveBlur
+                                                                )
                                                             },
                                                     fitInsets =
                                                         WindowInsets.safeDrawing.only(
@@ -562,7 +577,9 @@ fun LyricsPageContent(
                                                     modifier =
                                                         Modifier.weight(1f)
                                                             .fillMaxHeight()
-                                                            .fadeTopToBottom(),
+                                                            .fadeTopToBottom(
+                                                                progressiveBlur = progressiveBlur
+                                                            ),
                                                 )
                                             } else if (lyricsState.song.syncedLyrics != null) {
                                                 LineSyncedLyrics(
@@ -574,7 +591,9 @@ fun LyricsPageContent(
                                                     modifier =
                                                         Modifier.weight(1f)
                                                             .fillMaxHeight()
-                                                            .fadeTopToBottom(),
+                                                            .fadeTopToBottom(
+                                                                progressiveBlur = progressiveBlur
+                                                            ),
                                                 )
                                             }
                                         }

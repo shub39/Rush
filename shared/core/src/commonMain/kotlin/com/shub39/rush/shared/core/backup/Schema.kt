@@ -24,10 +24,7 @@ const val EXPORT_SCHEMA_VERSION: Int = 4
 
 @Serializable
 @SerialName("Export")
-data class ExportSchema(
-    val schemaVersion: Int = EXPORT_SCHEMA_VERSION,
-    val songs: List<SongSchema>,
-)
+data class ExportSchema(val schemaVersion: Int = EXPORT_SCHEMA_VERSION, val songs: List<SongSchema>)
 
 @Serializable
 @SerialName("Song")

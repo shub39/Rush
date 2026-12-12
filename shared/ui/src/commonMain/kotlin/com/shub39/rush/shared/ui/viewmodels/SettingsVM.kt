@@ -133,6 +133,10 @@ class SettingsVM(
                 is SettingsPageAction.OnFontChange -> {
                     datastore.updateFonts(action.fonts)
                 }
+
+                is SettingsPageAction.OnProgressiveBlurChange -> {
+                    datastore.updateProgressiveBlur(action.pref)
+                }
             }
         }
     }
@@ -195,6 +199,15 @@ class SettingsVM(
                     .getMaterialYouFlow()
                     .onEach { pref ->
                         _state.update { it.copy(theme = it.theme.copy(materialTheme = pref)) }
+                    }
+                    .launchIn(this)
+
+                datastore
+                    .getProgressiveBlurFlow()
+                    .onEach { pref ->
+                        _state.update {
+                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
+                        }
                     }
                     .launchIn(this)
             }

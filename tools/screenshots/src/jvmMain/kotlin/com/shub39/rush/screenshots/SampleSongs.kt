@@ -67,7 +67,9 @@ internal fun parseSampleSongs(json: String): SampleSongsFile =
 
 /** Reads a classpath resource, failing loudly when the resource was not packaged. */
 internal fun readResource(name: String): String =
-    checkNotNull(SampleSongResource::class.java.getResourceAsStream(name)) { "Missing resource $name" }
+    checkNotNull(SampleSongResource::class.java.getResourceAsStream(name)) {
+            "Missing resource $name"
+        }
         .bufferedReader()
         .use { it.readText() }
 

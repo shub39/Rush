@@ -67,6 +67,7 @@ import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.leadingItemShape
 import com.shub39.rush.shared.ui.listItemColors
 import com.shub39.rush.shared.ui.middleItemShape
+import com.shub39.rush.shared.ui.progressiveBlurPossible
 import com.shub39.rush.shared.ui.setting.MaterialYouToggle
 import com.shub39.rush.shared.ui.setting.PaletteStylePicker
 import com.shub39.rush.shared.ui.setting.SettingsPageAction
@@ -171,6 +172,28 @@ fun LookAndFeelPage(
                                     },
                                 )
                             }
+                        }
+
+                        // progressive blur toggle, only where the platform can draw it
+                        if (progressiveBlurPossible()) {
+                            ListItem(
+                                content = {
+                                    Text(text = stringResource(Res.string.progressive_blur))
+                                },
+                                supportingContent = {
+                                    Text(text = stringResource(Res.string.progressive_blur_desc))
+                                },
+                                trailingContent = {
+                                    ExpressiveSwitch(
+                                        checked = state.theme.isProgressiveBlurEnabled,
+                                        onCheckedChange = {
+                                            onAction(SettingsPageAction.OnProgressiveBlurChange(it))
+                                        },
+                                    )
+                                },
+                                colors = listItemColors(),
+                                modifier = Modifier.clip(middleItemShape()),
+                            )
                         }
 
                         // material theme
