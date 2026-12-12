@@ -74,7 +74,6 @@ import com.shub39.rush.shared.ui.component.LazierColumn
 import com.shub39.rush.shared.ui.component.LazierDefaults
 import com.shub39.rush.shared.ui.component.ListSelect
 import com.shub39.rush.shared.ui.component.PageFill
-import com.shub39.rush.shared.ui.component.PageInsets
 import com.shub39.rush.shared.ui.component.RushDialog
 import com.shub39.rush.shared.ui.saved.component.RushModeToggle
 import com.shub39.rush.shared.ui.saved.component.SavedPageSidebar

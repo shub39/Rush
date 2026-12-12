@@ -27,6 +27,7 @@ import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.PaletteStyle
 import com.shub39.rush.shared.core.enums.SortOrder
 import com.shub39.rush.shared.core.interfaces.OtherPreferences
+import com.shub39.rush.shared.core.theme.defaultProgressiveBlurEnabled
 import com.shub39.rush.shared.core.valueOfOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -40,6 +41,7 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
             preferences[paletteStyle] = PaletteStyle.TONALSPOT.name
             preferences[materialTheme] = false
             preferences[selectedFont] = Fonts.GOOGLE_SANS.name
+            preferences.remove(progressiveBlur)
         }
     }
 
@@ -52,6 +54,7 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
         private val sortOrder = stringPreferencesKey("sort_order")
         private val selectedFont = stringPreferencesKey("font")
         private val rushMode = booleanPreferencesKey("rush_mode_enabled")
+        private val progressiveBlur = booleanPreferencesKey("progressive_blur")
     }
 
     override fun getRushModeFlow(): Flow<Boolean> =
@@ -126,5 +129,14 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
 
     override suspend fun updateFonts(font: Fonts) {
         datastore.edit { settings -> settings[selectedFont] = font.name }
+    }
+
+    override fun getProgressiveBlurFlow(): Flow<Boolean> =
+        datastore.data.map { preferences ->
+            preferences[progressiveBlur] ?: defaultProgressiveBlurEnabled()
+        }
+
+    override suspend fun updateProgressiveBlur(pref: Boolean) {
+        datastore.edit { settings -> settings[progressiveBlur] = pref }
     }
 }

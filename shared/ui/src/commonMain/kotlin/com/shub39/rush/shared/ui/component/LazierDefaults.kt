@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shub39.rush.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.rush.shared.ui.progressiveBlurPossible
@@ -82,9 +83,7 @@ object LazierDefaults {
      * containers that are not a [LazierColumn], for example the sidebar of the saved page.
      */
     @Composable
-    fun contentPaddingWith(
-        scaffoldPadding: PaddingValues,
-    ): PaddingValues {
+    fun contentPaddingWith(scaffoldPadding: PaddingValues): PaddingValues {
         val direction = LocalLayoutDirection.current
         val page = pagePadding()
 
@@ -100,7 +99,10 @@ object LazierDefaults {
         )
     }
 
-    /** Applies the progressive edge blur requested by [blur], if the platform supports it. */
+    /**
+     * Applies the progressive edge blur requested by [blur], if the platform supports it and the
+     * user has not turned it off in the Look and Feel settings.
+     */
     @Composable
     fun Modifier.lazierEdgeBlur(blur: LazierBlur): Modifier {
         val spec = edgeBlurSpec(blur) ?: return this
@@ -110,11 +112,13 @@ object LazierDefaults {
 
     /**
      * Progressive blur that fades the scrolling content out at the requested edges. Returns null
-     * when no blur is requested or when the platform cannot render progressive blur.
+     * when no blur is requested, when the platform cannot render progressive blur, or when the user
+     * disabled it through [LocalProgressiveBlurEnabled].
      */
     @Composable
     fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
         if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
+        if (!LocalProgressiveBlurEnabled.current) return null
 
         return when (edges) {
             LazierBlur.Top ->

@@ -23,11 +23,13 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.rememberDynamicColorScheme
 import com.shub39.rush.shared.core.dataclasses.Theme
 import com.shub39.rush.shared.core.enums.AppTheme
+import com.shub39.rush.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.rush.shared.ui.toFontRes
 import com.shub39.rush.shared.ui.toMPaletteStyle
 
@@ -58,10 +60,12 @@ actual fun RushTheme(theme: Theme, content: @Composable (() -> Unit)) {
             else -> dynamicColorScheme
         }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = provideTypography(theme.font.toFontRes()),
-        content = content,
-    )
+    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = provideTypography(theme.font.toFontRes()),
+            content = content,
+        )
+    }
 }

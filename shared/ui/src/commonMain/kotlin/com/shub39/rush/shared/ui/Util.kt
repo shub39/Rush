@@ -91,46 +91,56 @@ fun lerp(color1: Color, color2: Color, t: Float): Color {
 }
 
 // fades the top of the composable to the bottom
-fun Modifier.fadeTopToBottom(fadeHeightFraction: Float = 0.1f, bottom: Boolean = true): Modifier {
+fun Modifier.fadeTopToBottom(
+    fadeHeightFraction: Float = 0.1f,
+    bottom: Boolean = true,
+    progressiveBlur: Boolean = true,
+): Modifier {
     require(fadeHeightFraction in 0f..1f) {
         "fadeHeightFraction must be between 0f and 1f, got $fadeHeightFraction"
     }
 
-    return this.graphicsLayer { alpha = 0.99f }
-        .drawWithCache {
-            val fadeHeight = size.height * fadeHeightFraction
-            val gradient =
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black),
-                    tileMode = TileMode.Clamp,
-                    startY = 0f,
-                    endY = fadeHeight,
-                )
-            onDrawWithContent {
-                drawContent()
-                drawRect(brush = gradient, blendMode = BlendMode.DstIn)
+    val faded =
+        this.graphicsLayer { alpha = 0.99f }
+            .drawWithCache {
+                val fadeHeight = size.height * fadeHeightFraction
+                val gradient =
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color.Black),
+                        tileMode = TileMode.Clamp,
+                        startY = 0f,
+                        endY = fadeHeight,
+                    )
+                onDrawWithContent {
+                    drawContent()
+                    drawRect(brush = gradient, blendMode = BlendMode.DstIn)
+                }
             }
-        }
-        .blur(
-            blurRadiusSpec =
-                BlurRadiusSpec.verticalGradient(
-                    if (!bottom) {
-                        listOf(
-                            BlurStop(0f, 6.dp),
-                            BlurStop(fadeHeightFraction, 0.dp),
-                            BlurStop(1f, 0.dp),
-                        )
-                    } else {
-                        listOf(
-                            BlurStop(0f, 6.dp),
-                            BlurStop(fadeHeightFraction, 0.dp),
-                            BlurStop(1 - fadeHeightFraction, 0.dp),
-                            BlurStop(1f, 6.dp),
-                        )
-                    }
-                ),
-            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-        )
+
+    // The alpha fade above is what fades the content out at the edges, so it is always applied. The
+    // blur on top of it is the expensive part and can be turned off in the Look and Feel settings.
+    if (!progressiveBlur) return faded
+
+    return faded.blur(
+        blurRadiusSpec =
+            BlurRadiusSpec.verticalGradient(
+                if (!bottom) {
+                    listOf(
+                        BlurStop(0f, 6.dp),
+                        BlurStop(fadeHeightFraction, 0.dp),
+                        BlurStop(1f, 0.dp),
+                    )
+                } else {
+                    listOf(
+                        BlurStop(0f, 6.dp),
+                        BlurStop(fadeHeightFraction, 0.dp),
+                        BlurStop(1 - fadeHeightFraction, 0.dp),
+                        BlurStop(1f, 6.dp),
+                    )
+                }
+            ),
+        edgeTreatment = BlurredEdgeTreatment.Unbounded,
+    )
 }
 
 fun Modifier.rotateVertically(clockwise: Boolean = true): Modifier {

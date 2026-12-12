@@ -85,8 +85,9 @@ class ExportImplTest {
     @Test
     fun reportsFailureWhenTheDestinationFails() = runTest {
         val exported =
-            ExportImpl(FakeSongRepository(List(2) { song(it.toLong()) }))
-                .exportToJson { throw IllegalStateException("Disk full") }
+            ExportImpl(FakeSongRepository(List(2) { song(it.toLong()) })).exportToJson {
+                throw IllegalStateException("Disk full")
+            }
 
         assertFalse(exported)
     }
@@ -110,10 +111,11 @@ class ExportImplTest {
             id = id,
             title = "Title $id",
             artists = "Artist $id",
-            lyrics = """Line one of $id
+            lyrics =
+                """Line one of $id
                 |Line two of $id
                 |Line three of $id"""
-                .trimMargin(),
+                    .trimMargin(),
             album = "Album $id",
             sourceUrl = "https://genius.com/song/$id",
             artUrl = null,

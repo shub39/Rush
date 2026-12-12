@@ -16,8 +16,18 @@
  */
 package com.shub39.rush.shared.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.shub39.rush.shared.core.theme.defaultProgressiveBlurEnabled
+
 /** is Blur possible on this platform? */
 expect fun blurPossible(): Boolean
 
 /** Can this platform render a progressive (gradient) blur? */
 expect fun progressiveBlurPossible(): Boolean
+
+/**
+ * Whether the progressive edge blur behind the app chrome is enabled. Provided by
+ * [com.shub39.rush.shared.ui.theme.RushTheme] from the user preference, so every page level scroll
+ * container picks it up without being told explicitly.
+ */
+val LocalProgressiveBlurEnabled = staticCompositionLocalOf { defaultProgressiveBlurEnabled() }

@@ -1,6 +1,9 @@
 # Changelog
 
 ## 7.5.4
+- Added toggle for Progressive blur on Look And Feel. Disabled by default on A16 and below
+
+## 7.5.4
 - Fixed Misc UI issues
 
 ## 7.5.3
