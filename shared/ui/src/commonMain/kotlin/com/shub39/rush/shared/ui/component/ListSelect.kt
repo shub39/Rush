@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpOffset
@@ -191,14 +190,10 @@ fun <T> ListSelect(
                     val interactionSource = remember { MutableInteractionSource() }
                     val isPressed by interactionSource.collectIsPressedAsState()
                     val isHovered by interactionSource.collectIsHoveredAsState()
-                    // Drawn, not laid out. Feeding a `weight` from an animation recomposes the
-                    // button and re-measures every sibling on each frame, because one option's
-                    // weight changes the share of all of them.
-                    val growth =
+                    val animatedWeight by
                         animateFloatAsState(
                             targetValue =
-                                if (option == selected || isHovered || isPressed) 1.04f else 1f,
-                            label = "optionGrowth",
+                                if (option == selected || isHovered || isPressed) 0.25f else 0f
                         )
 
                     FilledTonalToggleButton(
@@ -206,12 +201,7 @@ fun <T> ListSelect(
                         enabled = enabled,
                         onCheckedChange = { onSelectedChange(option) },
                         content = { labelProvider(option) },
-                        modifier =
-                            Modifier.weight(1f).graphicsLayer {
-                                val scale = growth.value // Draw phase read
-                                scaleX = scale
-                                scaleY = scale
-                            },
+                        modifier = Modifier.weight(1f + animatedWeight),
                         interactionSource = interactionSource,
                         shapes =
                             when (index) {
