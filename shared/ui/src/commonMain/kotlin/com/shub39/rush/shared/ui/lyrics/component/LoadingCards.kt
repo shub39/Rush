@@ -32,27 +32,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import rush.shared.ui.generated.resources.*
 
 @Composable
-fun FetchingCard(fetching: String, colors: Pair<Color, Color>) {
+fun FetchingCard(fetching: String, colors: CardColorPair) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            LoadingIndicator(modifier = Modifier.size(200.dp), color = colors.first)
+            LoadingIndicator(modifier = Modifier.size(200.dp), color = colors.content)
 
             Icon(
                 painter = painterResource(Res.drawable.save),
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
-                tint = colors.second,
+                tint = colors.background,
             )
         }
 

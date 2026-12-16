@@ -67,6 +67,7 @@ import com.shub39.rush.shared.ui.detachedItemShape
 import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.errorStringRes
 import com.shub39.rush.shared.ui.leadingItemShape
+import com.shub39.rush.shared.ui.lyrics.component.CardColorPair
 import com.shub39.rush.shared.ui.lyrics.component.ErrorCard
 import com.shub39.rush.shared.ui.middleItemShape
 import com.shub39.rush.shared.ui.searchsheet.component.SearchResultCard
@@ -124,9 +125,9 @@ fun SearchSheet(
                         error = error,
                         debugMessage = null,
                         colors =
-                            Pair(
-                                MaterialTheme.colorScheme.onSurface,
-                                MaterialTheme.colorScheme.background,
+                            CardColorPair(
+                                content = MaterialTheme.colorScheme.onSurface,
+                                background = MaterialTheme.colorScheme.background,
                             ),
                     )
 

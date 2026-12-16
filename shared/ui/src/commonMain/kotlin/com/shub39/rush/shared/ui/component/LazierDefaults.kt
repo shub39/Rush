@@ -55,6 +55,15 @@ object LazierDefaults {
     private val EdgeBlur: Dp = 24.dp
 
     /**
+     * Depends only on [EdgeBlur], so it is built once instead of on every recomposition of the page
+     * that applies it.
+     */
+    private val TopEdgeBlurSpec: BlurRadiusSpec =
+        BlurRadiusSpec.verticalGradient(
+            listOf(BlurStop(0f, EdgeBlur), BlurStop(0.15f, 0.dp), BlurStop(1f, 0.dp))
+        )
+
+    /**
      * Bottom space taken by the navigation bar that overlays the page, or zero when the navigation
      * rail is used instead.
      */
@@ -121,10 +130,7 @@ object LazierDefaults {
         if (!LocalProgressiveBlurEnabled.current) return null
 
         return when (edges) {
-            LazierBlur.Top ->
-                BlurRadiusSpec.verticalGradient(
-                    listOf(BlurStop(0f, EdgeBlur), BlurStop(0.15f, 0.dp), BlurStop(1f, 0.dp))
-                )
+            LazierBlur.Top -> TopEdgeBlurSpec
 
             LazierBlur.None -> null
         }

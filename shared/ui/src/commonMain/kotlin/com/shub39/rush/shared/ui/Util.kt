@@ -90,9 +90,31 @@ fun lerp(color1: Color, color2: Color, t: Float): Color {
     return Color(r, g, b, a)
 }
 
+/** Default height of the fade at each edge, as a fraction of the height of the content. */
+private const val DefaultFadeHeightFraction = 0.1f
+
+/**
+ * The specs for the default fade height, built once. Every call site takes the defaults, so the
+ * gradient and its stops no longer land on the heap on each recomposition that applies this.
+ */
+private val DefaultBottomBlurSpec: BlurRadiusSpec =
+    BlurRadiusSpec.verticalGradient(
+        listOf(
+            BlurStop(0f, 6.dp),
+            BlurStop(DefaultFadeHeightFraction, 0.dp),
+            BlurStop(1 - DefaultFadeHeightFraction, 0.dp),
+            BlurStop(1f, 6.dp),
+        )
+    )
+
+private val DefaultTopBlurSpec: BlurRadiusSpec =
+    BlurRadiusSpec.verticalGradient(
+        listOf(BlurStop(0f, 6.dp), BlurStop(DefaultFadeHeightFraction, 0.dp), BlurStop(1f, 0.dp))
+    )
+
 // fades the top of the composable to the bottom
 fun Modifier.fadeTopToBottom(
-    fadeHeightFraction: Float = 0.1f,
+    fadeHeightFraction: Float = DefaultFadeHeightFraction,
     bottom: Boolean = true,
     progressiveBlur: Boolean = true,
 ): Modifier {
@@ -121,27 +143,31 @@ fun Modifier.fadeTopToBottom(
     // blur on top of it is the expensive part and can be turned off in the Look and Feel settings.
     if (!progressiveBlur) return faded
 
-    return faded.blur(
-        blurRadiusSpec =
-            BlurRadiusSpec.verticalGradient(
-                if (!bottom) {
-                    listOf(
-                        BlurStop(0f, 6.dp),
-                        BlurStop(fadeHeightFraction, 0.dp),
-                        BlurStop(1f, 0.dp),
-                    )
-                } else {
-                    listOf(
-                        BlurStop(0f, 6.dp),
-                        BlurStop(fadeHeightFraction, 0.dp),
-                        BlurStop(1 - fadeHeightFraction, 0.dp),
-                        BlurStop(1f, 6.dp),
-                    )
-                }
-            ),
-        edgeTreatment = BlurredEdgeTreatment.Unbounded,
-    )
+    val spec =
+        if (fadeHeightFraction == DefaultFadeHeightFraction) {
+            if (bottom) DefaultBottomBlurSpec else DefaultTopBlurSpec
+        } else {
+            fadeBlurSpec(fadeHeightFraction, bottom)
+        }
+
+    return faded.blur(blurRadiusSpec = spec, edgeTreatment = BlurredEdgeTreatment.Unbounded)
 }
+
+private fun fadeBlurSpec(fadeHeightFraction: Float, bottom: Boolean): BlurRadiusSpec =
+    if (!bottom) {
+        BlurRadiusSpec.verticalGradient(
+            listOf(BlurStop(0f, 6.dp), BlurStop(fadeHeightFraction, 0.dp), BlurStop(1f, 0.dp))
+        )
+    } else {
+        BlurRadiusSpec.verticalGradient(
+            listOf(
+                BlurStop(0f, 6.dp),
+                BlurStop(fadeHeightFraction, 0.dp),
+                BlurStop(1 - fadeHeightFraction, 0.dp),
+                BlurStop(1f, 6.dp),
+            )
+        )
+    }
 
 fun Modifier.rotateVertically(clockwise: Boolean = true): Modifier {
     val rotate = rotate(if (clockwise) 90f else -90f)

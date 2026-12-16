@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.ui.copyToClipboard
@@ -41,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
 @Composable
-fun ErrorCard(error: StringResource, debugMessage: String?, colors: Pair<Color, Color>) {
+fun ErrorCard(error: StringResource, debugMessage: String?, colors: CardColorPair) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
@@ -54,10 +53,10 @@ fun ErrorCard(error: StringResource, debugMessage: String?, colors: Pair<Color, 
             painter = painterResource(Res.drawable.warning),
             contentDescription = "Error",
             modifier = Modifier.size(128.dp).padding(16.dp),
-            tint = colors.first,
+            tint = colors.content,
         )
 
-        Text(text = stringResource(error), color = colors.first)
+        Text(text = stringResource(error), color = colors.content)
 
         AnimatedVisibility(visible = debugMessage != null) {
             val debug = debugMessage ?: return@AnimatedVisibility
@@ -67,8 +66,8 @@ fun ErrorCard(error: StringResource, debugMessage: String?, colors: Pair<Color, 
                 modifier = Modifier.padding(top = 4.dp),
                 colors =
                     ButtonDefaults.textButtonColors(
-                        contentColor = colors.first,
-                        containerColor = colors.second,
+                        contentColor = colors.content,
+                        containerColor = colors.background,
                     ),
             ) {
                 Text(text = stringResource(Res.string.copy_error))

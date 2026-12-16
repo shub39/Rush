@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -60,9 +61,9 @@ import com.shub39.rush.shared.ui.lyrics.component.SyllableLine
 import com.shub39.rush.shared.ui.lyrics.component.SyncedLyric
 import com.shub39.rush.shared.ui.navigation.rushSharedBounds
 import kotlin.math.abs
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
+
+/** How long the preview loops before it starts over. */
+private const val PreviewLoopMillis = 13_000L
 
 @Composable
 fun LyricsCustomisationPreview(
@@ -105,13 +106,13 @@ fun LyricsCustomisationPreview(
         )
     }
 
+    // Tied to the frame clock instead of a fixed 16 ms wall-clock tick: it can never run faster
+    // than the display can draw, and it stops while the window is not rendering.
     LaunchedEffect(isShowingSynced) {
-        if (isShowingSynced) {
-            val startTime = Clock.System.now().toEpochMilliseconds()
-            while (true) {
-                currentTime = (Clock.System.now().toEpochMilliseconds() - startTime) % 13000
-                delay(16.milliseconds)
-            }
+        if (!isShowingSynced) return@LaunchedEffect
+        val start = withFrameMillis { it }
+        while (true) {
+            withFrameMillis { now -> currentTime = (now - start) % PreviewLoopMillis }
         }
     }
 
@@ -262,9 +263,8 @@ fun LyricsCustomisationPreview(
                         }
                     } else {
                         PlainLyric(
-                            entry =
-                                1 to
-                                    "This is a very very long text depicting how lyrics should appear based on these settings",
+                            text =
+                                "This is a very very long text depicting how lyrics should appear based on these settings",
                             romanizedText = null,
                             textPrefs = state.textPrefs,
                             onClick = {},

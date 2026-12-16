@@ -46,36 +46,50 @@ actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: Wa
     } else {
         if (waveData.isNullOrEmpty()) return
 
-        val bassBucket = waveData.bassBucket().map { it.toInt().absoluteValue }
-        val midBucket = waveData.midBucket().map { it.toInt().absoluteValue }
-        val trebleBucket = waveData.trebleBucket().map { it.toInt().absoluteValue }
+        // One pass per bucket. The old version mapped each bucket into a second list just to read
+        // its maximum, which is three throwaway lists on every fft frame.
+        val bassPeak =
+            remember(waveData) {
+                waveData.bassBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0
+            }
+        val midPeak =
+            remember(waveData) {
+                waveData.midBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0
+            }
+        val treblePeak =
+            remember(waveData) {
+                waveData.trebleBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0
+            }
 
         val bassMax by
             animateFloatAsState(
-                targetValue = bassBucket.maxOrNull()?.toFloat() ?: 0f,
+                targetValue = bassPeak.toFloat(),
                 animationSpec =
                     spring(
                         stiffness = Spring.StiffnessLow,
                         dampingRatio = Spring.DampingRatioNoBouncy,
                     ),
+                label = "bass",
             )
         val midMax by
             animateFloatAsState(
-                targetValue = midBucket.maxOrNull()?.toFloat() ?: 0f,
+                targetValue = midPeak.toFloat(),
                 animationSpec =
                     spring(
                         stiffness = Spring.StiffnessLow,
                         dampingRatio = Spring.DampingRatioNoBouncy,
                     ),
+                label = "mid",
             )
         val trebleMax by
             animateFloatAsState(
-                targetValue = trebleBucket.maxOrNull()?.toFloat() ?: 0f,
+                targetValue = treblePeak.toFloat(),
                 animationSpec =
                     spring(
                         stiffness = Spring.StiffnessLow,
                         dampingRatio = Spring.DampingRatioNoBouncy,
                     ),
+                label = "treble",
             )
 
         var startMillis = remember(colors) { -1L }
@@ -88,8 +102,12 @@ actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: Wa
                     }
                 }
             }
-        val colorShader = RuntimeShader(sksl)
-        val shaderBrush = ShaderBrush(colorShader)
+
+        // AGSL is parsed by the platform, and this composable runs once per fft frame.
+        val colorShader = remember { RuntimeShader(sksl) }
+        val shaderBrush = remember(colorShader) { ShaderBrush(colorShader) }
+        val waveColor = remember(colors) { Color(colors.cardWaveBackground) }
+        val backgroundColor = remember(colors) { Color(colors.cardBackground) }
 
         Canvas(modifier = modifier) {
             colorShader.setFloatUniform(
@@ -101,15 +119,15 @@ actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: Wa
             colorShader.setFloatUniform("uTime", time)
             colorShader.setFloatUniform(
                 "cardWaveBackground",
-                Color(colors.cardWaveBackground).red,
-                Color(colors.cardWaveBackground).green,
-                Color(colors.cardWaveBackground).blue,
+                waveColor.red,
+                waveColor.green,
+                waveColor.blue,
             )
             colorShader.setFloatUniform(
                 "cardBackground",
-                Color(colors.cardBackground).red,
-                Color(colors.cardBackground).green,
-                Color(colors.cardBackground).blue,
+                backgroundColor.red,
+                backgroundColor.green,
+                backgroundColor.blue,
             )
             colorShader.setFloatUniform("uBass", bassMax)
             colorShader.setFloatUniform("uMid", midMax)
