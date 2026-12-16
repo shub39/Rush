@@ -65,6 +65,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
+/** Discriminator used as the `contentType` of the lazy items of this dialog. */
+private fun CorrectionSearchResult.contentTypeName(): String =
+    when (this) {
+        is CorrectionSearchResult.LineSyncedLyricsSearchResult -> "line_synced"
+        is CorrectionSearchResult.PlainLyricsSearchResult -> "plain"
+        is CorrectionSearchResult.SyllableSyncedLyricsSearchResult -> "syllable_synced"
+    }
+
 @Composable
 fun LrcCorrectDialog(
     track: String,
@@ -142,9 +150,18 @@ fun LrcCorrectDialog(
                     Modifier.padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
             ) {
-                itemsIndexed(items = state.lrcCorrect.searchResults, key = { index, _ -> index }) {
-                    index,
-                    result ->
+                itemsIndexed(
+                    items = state.lrcCorrect.searchResults,
+                    // The model has no id and the list is replaced wholesale on every search.
+                    // Mixing
+                    // the index with the content hash keeps the key unique (four identical hits
+                    // cannot collide) while a new result set gets new keys, so the expansion state
+                    // is never carried over to a different hit.
+                    key = { index, result ->
+                        "${result.contentTypeName()}_${index}_${result.hashCode()}"
+                    },
+                    contentType = { _, result -> result.contentTypeName() },
+                ) { index, result ->
                     ListItem(
                         selected = expandedIndex == index,
                         shapes =

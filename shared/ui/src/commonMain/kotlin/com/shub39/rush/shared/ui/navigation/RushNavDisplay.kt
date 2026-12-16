@@ -157,7 +157,9 @@ fun RushNavDisplay(
                                 ) {
                                     val viewModel = koinViewModel<LyricsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
-                                    val playbackInfo by
+                                    // Kept as a State: the position changes ten times a second and
+                                    // unwrapping it here would recompose the whole lyrics scene.
+                                    val playbackInfo =
                                         viewModel.playbackInfo.collectAsStateWithLifecycle()
 
                                     ManageSystemBars(state.fullscreen)

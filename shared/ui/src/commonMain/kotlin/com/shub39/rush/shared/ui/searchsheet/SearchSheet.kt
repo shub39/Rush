@@ -134,9 +134,11 @@ fun SearchSheet(
                 }
             }
 
-            itemsIndexed(items = state.savedResults, key = { _, it -> "Saved_${it.id}" }) {
-                index,
-                it ->
+            itemsIndexed(
+                items = state.savedResults,
+                key = { _, it -> "Saved_${it.id}" },
+                contentType = { _, _ -> "saved_result" },
+            ) { index, it ->
                 val shape =
                     when {
                         state.savedResults.size == 1 -> detachedItemShape()
@@ -161,7 +163,11 @@ fun SearchSheet(
             }
 
             if (!state.isSearching) {
-                itemsIndexed(items = state.remoteResults, key = { _, it -> it.id }) { index, it ->
+                itemsIndexed(
+                    items = state.remoteResults,
+                    key = { _, it -> it.id },
+                    contentType = { _, _ -> "remote_result" },
+                ) { index, it ->
                     val shape =
                         when {
                             state.remoteResults.size == 1 -> detachedItemShape()

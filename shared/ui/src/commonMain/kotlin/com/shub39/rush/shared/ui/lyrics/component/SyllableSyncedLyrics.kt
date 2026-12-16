@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +43,7 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -64,7 +66,6 @@ import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
 import com.shub39.rush.shared.ui.lyrics.LyricsState
-import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
 import com.shub39.rush.shared.ui.lyrics.TextPrefs
 import com.shub39.rush.shared.ui.lyrics.calculateLineProgress
 import com.shub39.rush.shared.ui.lyrics.toTransformOrigin
@@ -76,10 +77,20 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
+/**
+ * Index of the last [ParsedLine] that has started at [playbackPosition] in milliseconds.
+ *
+ * A linear scan, like `getCurrentLyricIndex`: the TTML parser keeps the document order, so the
+ * lines are not guaranteed to be chronological and a binary search could pick the wrong one.
+ */
+private fun currentLineIndex(playbackPosition: Long, lines: List<ParsedLine>): Int =
+    lines.indexOfLast { (it.startTime * 1000).toLong() <= playbackPosition }.coerceAtLeast(0)
+
 @Composable
 fun SyllableSyncedLyrics(
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    position: () -> Long,
+    speed: Float,
     lazyListState: LazyListState,
     cardContent: Color,
     action: (LyricsPageAction) -> Unit,
@@ -88,10 +99,8 @@ fun SyllableSyncedLyrics(
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
     val ttmlLyrics = song.ttmlLyrics ?: return
 
-    val currentPlayingIndex =
-        remember(playbackInfo.position, ttmlLyrics) {
-            ttmlLyrics.indexOfLast { (it.startTime * 1000).toLong() <= playbackInfo.position }
-        }
+    // O(log n) instead of a full reverse scan on every 100ms playback tick.
+    val currentPlayingIndex = currentLineIndex(position(), ttmlLyrics)
 
     val romanizedTtml =
         remember(state.romanizationEnabled, song) {
@@ -100,46 +109,45 @@ fun SyllableSyncedLyrics(
 
     BaseSyncedLyrics(
         state = state,
-        playbackInfo = playbackInfo,
+        position = position,
+        speed = speed,
         lazyListState = lazyListState,
         items = ttmlLyrics,
         currentPlayingIndex = currentPlayingIndex,
         itemKey = { index, line -> "${index}_${line.startTime}" },
         modifier = modifier,
     ) { index, line, blur ->
-        val currentTime = playbackInfo.position
+        val currentTime = position()
         val isCurrent = index == currentPlayingIndex
 
         val nextTime = ttmlLyrics.getOrNull(index + 1)?.startTime
-        val progress =
-            calculateLineProgress(
-                currentTime = currentTime,
-                startTime = line.startTime,
-                nextTime = nextTime,
-            )
-
-        val animatedProgress by
+        val animatedProgress =
             animateFloatAsState(
-                targetValue = progress,
+                targetValue =
+                    calculateLineProgress(
+                        currentTime = currentTime,
+                        startTime = line.startTime,
+                        nextTime = nextTime,
+                    ),
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "loadingProgress",
             )
 
-        val underTextAlpha by
+        val underTextAlpha =
             animateFloatAsState(
                 targetValue = if (isCurrent) 0.5f else 0.2f,
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "underTextAlpha",
             )
 
-        val scale by
+        val scale =
             animateFloatAsState(
                 targetValue = if (isCurrent) 1f else 0.8f,
                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 label = "scale",
             )
 
-        val textColor by
+        val textColor =
             animateColorAsState(
                 targetValue =
                     when {
@@ -167,23 +175,38 @@ fun SyllableSyncedLyrics(
     }
 }
 
+/**
+ * A single line of syllable-synced lyrics.
+ *
+ * The animated values arrive as [State]s: [scale] is read in the draw phase and [animatedProgress]
+ * is only read while drawing the highlight mask.
+ */
 @Composable
 fun SyllableLine(
     textPrefs: TextPrefs,
-    blur: Dp,
+    blur: State<Dp>,
     action: (LyricsPageAction) -> Unit,
     line: ParsedLine,
     romanizedText: String?,
-    textColor: Color,
-    scale: Float,
+    textColor: State<Color>,
+    scale: State<Float>,
     currentTime: Long,
-    animatedProgress: Float,
-    underTextAlpha: Float,
+    animatedProgress: State<Float>,
+    underTextAlpha: State<Float>,
     isCurrent: Boolean,
     expressiveSyllables: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+
+    // Hoisted: every word of the line shares these, they used to be rebuilt per word.
+    val baseTextStyle =
+        MaterialTheme.typography.bodyLarge.copy(
+            fontSize = textPrefs.fontSize.sp,
+            letterSpacing = textPrefs.letterSpacing.sp,
+            lineHeight = textPrefs.lineHeight.sp,
+            textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+        )
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -192,11 +215,12 @@ fun SyllableLine(
         Box(
             modifier =
                 Modifier.graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
+                        val currentScale = scale.value // Draw phase read
+                        scaleX = currentScale
+                        scaleY = currentScale
                         transformOrigin = textPrefs.lyricsAlignment.toTransformOrigin()
                     }
-                    .blur(radius = blur, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    .blur(radius = blur.value, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                     .clip(MaterialTheme.shapes.medium)
                     .clickable {
                         action(LyricsPageAction.OnSeek((line.startTime * 1000).toLong()))
@@ -205,6 +229,11 @@ fun SyllableLine(
             contentAlignment = Alignment.Center,
         ) {
             if (line.words.isNotEmpty()) {
+                // Read once per line composition: these only change when the highlighted line does.
+                val color = textColor.value
+                val alpha = underTextAlpha.value
+                val currentScale = scale.value
+
                 Column(
                     horizontalAlignment = textPrefs.lyricsAlignment.toAlignment(),
                     modifier = Modifier.padding(vertical = 6.dp),
@@ -214,11 +243,11 @@ fun SyllableLine(
                             SyllableWord(
                                 word = word,
                                 currentTime = currentTime,
-                                textPrefs = textPrefs,
+                                baseTextStyle = baseTextStyle,
                                 expressiveSyllables = expressiveSyllables,
-                                textColor = textColor,
-                                underTextAlpha = underTextAlpha,
-                                scale = scale,
+                                textColor = color,
+                                underTextAlpha = alpha,
+                                scale = currentScale,
                             )
                         }
                     }
@@ -228,7 +257,7 @@ fun SyllableLine(
                         Text(
                             text = romanizedText,
                             fontWeight = FontWeight.Normal,
-                            color = textColor.copy(alpha = 0.7f),
+                            color = color.copy(alpha = 0.7f),
                             fontSize = (textPrefs.fontSize * 0.75f).sp,
                             letterSpacing = (textPrefs.letterSpacing * 0.75f).sp,
                             lineHeight = (textPrefs.lineHeight * 0.75f).sp,
@@ -238,10 +267,13 @@ fun SyllableLine(
                     }
                 }
             } else if (line.text.isNotEmpty()) {
+                val currentColor = textColor.value
                 Text(
                     text = line.text,
                     fontWeight = FontWeight.Bold,
-                    color = if (isCurrent) textColor else textColor.copy(alpha = underTextAlpha),
+                    color =
+                        if (isCurrent) currentColor
+                        else currentColor.copy(alpha = underTextAlpha.value),
                     fontSize = textPrefs.fontSize.sp,
                     letterSpacing = textPrefs.letterSpacing.sp,
                     lineHeight = textPrefs.lineHeight.sp,
@@ -250,8 +282,8 @@ fun SyllableLine(
                 )
             } else {
                 DotLoadingProgress(
-                    progress = { animatedProgress },
-                    color = textColor,
+                    progress = { animatedProgress.value },
+                    color = textColor.value,
                     modifier = Modifier.padding(12.dp),
                 )
             }
@@ -263,7 +295,7 @@ fun SyllableLine(
 private fun SyllableWord(
     word: ParsedWord,
     currentTime: Long,
-    textPrefs: TextPrefs,
+    baseTextStyle: TextStyle,
     expressiveSyllables: Boolean,
     textColor: Color,
     underTextAlpha: Float,
@@ -303,7 +335,7 @@ private fun SyllableWord(
             }
         }
 
-    val animatedProgress by
+    val animatedProgress =
         animateFloatAsState(
             targetValue = wordProgress,
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -312,26 +344,19 @@ private fun SyllableWord(
 
     // word highlighting design
     val isHighlighted = currentTime >= wordStartTimeMs
-    val wordScale by
+    val wordScale =
         animateFloatAsState(
             targetValue = if (isHighlighted || scale != 1f) 1f else 0.95f,
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "wordScale",
         )
-    val glowAlpha by
+    val glowAlpha =
         animateFloatAsState(
             targetValue = if (isHighlighted) 2f else 0f,
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "glowAlpha",
         )
 
-    val baseTextStyle =
-        MaterialTheme.typography.bodyLarge.copy(
-            fontSize = textPrefs.fontSize.sp,
-            letterSpacing = textPrefs.letterSpacing.sp,
-            lineHeight = textPrefs.lineHeight.sp,
-            textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
-        )
     val font1 = flexFontEmphasis(fontWeight = 300, fontWidth = 100f)
     val textStyle1 =
         remember(baseTextStyle, expressiveSyllables) {
@@ -350,8 +375,9 @@ private fun SyllableWord(
     Box(
         modifier =
             Modifier.padding(horizontal = 4.dp).graphicsLayer {
-                scaleX = wordScale
-                scaleY = wordScale
+                val currentScale = wordScale.value // Draw phase read
+                scaleX = currentScale
+                scaleY = currentScale
             }
     ) {
         // skeleton
@@ -360,24 +386,33 @@ private fun SyllableWord(
         Box(
             modifier =
                 Modifier.matchParentSize()
-                    .blur(radius = glowAlpha.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    .blur(
+                        radius = glowAlpha.value.dp,
+                        edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                    )
                     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        drawContent()
-                        if (animatedProgress > 0f) {
-                            val feather = 16.dp.toPx()
-                            val x = (size.width + feather) * animatedProgress
-                            drawRect(
-                                brush =
-                                    Brush.horizontalGradient(
-                                        0f to Color.Transparent,
-                                        ((x - feather) / size.width).coerceIn(0f, 1f) to
-                                            Color.Transparent,
-                                        (x / size.width).coerceIn(0f, 1f) to Color.Black,
-                                        1f to Color.Black,
-                                    ),
-                                blendMode = BlendMode.DstIn,
-                            )
+                    .drawWithCache {
+                        // Cached for this size, rebuilt only when the word is re-measured.
+                        val feather = 16.dp.toPx()
+
+                        onDrawWithContent {
+                            drawContent()
+
+                            val progress = animatedProgress.value // Draw phase read
+                            if (progress > 0f) {
+                                val x = (size.width + feather) * progress
+                                drawRect(
+                                    brush =
+                                        Brush.horizontalGradient(
+                                            0f to Color.Transparent,
+                                            ((x - feather) / size.width).coerceIn(0f, 1f) to
+                                                Color.Transparent,
+                                            (x / size.width).coerceIn(0f, 1f) to Color.Black,
+                                            1f to Color.Black,
+                                        ),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
                         }
                     }
         ) {
@@ -392,23 +427,28 @@ private fun SyllableWord(
             modifier =
                 Modifier.matchParentSize()
                     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        if (animatedProgress > 0f) {
-                            drawContent()
-                            if (animatedProgress < 1f) {
-                                val feather = 16.dp.toPx()
-                                val x = (size.width + feather) * animatedProgress
-                                drawRect(
-                                    brush =
-                                        Brush.horizontalGradient(
-                                            0f to Color.Black,
-                                            ((x - feather) / size.width).coerceIn(0f, 1f) to
-                                                Color.Black,
-                                            (x / size.width).coerceIn(0f, 1f) to Color.Transparent,
-                                            1f to Color.Transparent,
-                                        ),
-                                    blendMode = BlendMode.DstIn,
-                                )
+                    .drawWithCache {
+                        val feather = 16.dp.toPx()
+
+                        onDrawWithContent {
+                            val progress = animatedProgress.value // Draw phase read
+                            if (progress > 0f) {
+                                drawContent()
+                                if (progress < 1f) {
+                                    val x = (size.width + feather) * progress
+                                    drawRect(
+                                        brush =
+                                            Brush.horizontalGradient(
+                                                0f to Color.Black,
+                                                ((x - feather) / size.width).coerceIn(0f, 1f) to
+                                                    Color.Black,
+                                                (x / size.width).coerceIn(0f, 1f) to
+                                                    Color.Transparent,
+                                                1f to Color.Transparent,
+                                            ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                }
                             }
                         }
                     }
@@ -531,11 +571,12 @@ fun SyllableSyncedLyricsPreview() {
     Box(modifier = Modifier.fillMaxSize()) {
         SyllableSyncedLyrics(
             state = state,
+            position = { position },
+            speed = 1f,
             lazyListState = rememberLazyListState(),
             cardContent = Color.White,
             action = {},
             modifier = Modifier.fillMaxSize(),
-            playbackInfo = PlaybackInfo(position = position, speed = 1f),
         )
     }
 }

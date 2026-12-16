@@ -403,7 +403,7 @@ private fun SavedSongsPane(
                 extraPadding = extraPadding,
                 blur = blur,
             ) {
-                items(items = songs, key = { it.id }) { song ->
+                items(items = songs, key = { it.id }, contentType = { "song_card" }) { song ->
                     SongCard(
                         song = song,
                         onDelete = { onAction(SavedPageAction.OnDeleteSong(song)) },

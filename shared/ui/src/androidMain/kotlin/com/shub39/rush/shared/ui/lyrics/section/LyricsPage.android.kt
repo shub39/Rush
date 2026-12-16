@@ -18,6 +18,10 @@ package com.shub39.rush.shared.ui.lyrics.section
 
 import android.Manifest
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -36,21 +40,23 @@ actual fun LyricsPage(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    playbackInfo: State<PlaybackInfo>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
 ) {
     val microphonePermission = rememberPermissionState(Manifest.permission.RECORD_AUDIO)
-    val waveData =
+    val visualizerState =
         rememberVisualizerState(
-                enabled = microphonePermission.status.isGranted && !isCustomisationsOpened
-            )
-            .let { state ->
-                if (state !is VisualizerState.Ready) return@let null
+            enabled = microphonePermission.status.isGranted && !isCustomisationsOpened
+        )
 
-                state.fft
-            }
+    // The capture arrives at audio rate: park it in a stable holder written from a side effect so
+    // the page does not recompose per frame, and only the visualizer reads it.
+    val waveData = remember { mutableStateOf<List<Byte>?>(null) }
+    SideEffect(visualizerState) {
+        waveData.value = (visualizerState as? VisualizerState.Ready)?.fft
+    }
 
     LyricsPageContent(
         notificationAccess = notificationAccess,

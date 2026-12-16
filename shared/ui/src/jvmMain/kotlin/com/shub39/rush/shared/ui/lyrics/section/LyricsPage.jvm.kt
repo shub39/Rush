@@ -17,6 +17,9 @@
 package com.shub39.rush.shared.ui.lyrics.section
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
@@ -29,7 +32,7 @@ actual fun LyricsPage(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    playbackInfo: State<PlaybackInfo>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
@@ -41,7 +44,7 @@ actual fun LyricsPage(
         action = action,
         state = state,
         playbackInfo = playbackInfo,
-        waveData = null,
+        waveData = remember { mutableStateOf(null) },
         notificationAccess = notificationAccess,
         isCustomisationsOpened = isCustomisationsOpened,
         onOpenSearchSheet = onOpenSearchSheet,

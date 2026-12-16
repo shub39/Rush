@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -34,6 +32,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,13 +103,15 @@ fun VerticalShareCard(
 
             Spacer(modifier = Modifier.padding(pxToDp(16)))
 
-            LazyColumn(
+            // Static, bounded and never scrolled: a plain Column with one remembered list.
+            val lines = remember(sortedLines) { sortedLines.entries.toList() }
+            Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(pxToDp(16)),
             ) {
-                items(sortedLines.entries.toList()) {
+                lines.forEach { line ->
                     Text(
-                        text = it.value,
+                        text = line.value,
                         style =
                             MaterialTheme.typography.bodyMedium
                                 .copy(fontFamily = lyricsFont)

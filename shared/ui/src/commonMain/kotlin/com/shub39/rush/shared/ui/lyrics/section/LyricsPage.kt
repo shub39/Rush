@@ -60,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -138,6 +139,18 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
+/**
+ * The pulse of the playback button. Its own composable so that the fft frames, which arrive at
+ * capture rate, only invalidate this animation and not the page that hosts it.
+ */
+@Composable
+private fun rememberGlowMultiplier(waveData: State<List<Byte>?>): State<Float> =
+    animateFloatAsState(
+        targetValue = calculateGlowMultiplier(waveData.value),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "glowMultiplier",
+    )
+
 @Composable
 expect fun LyricsPage(
     modifier: Modifier = Modifier,
@@ -145,12 +158,20 @@ expect fun LyricsPage(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    playbackInfo: State<PlaybackInfo>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
 )
 
+/**
+ * The lyrics screen.
+ *
+ * [playbackInfo] and [waveData] are `State`s and never values. The position ticks ten times a
+ * second and the fft frames arrive at capture rate, so unwrapping them here would recompose this
+ * whole page (colour extraction, gradients, background) on every one of those ticks. Only the
+ * composables that actually read them are invalidated.
+ */
 @Composable
 fun LyricsPageContent(
     modifier: Modifier = Modifier,
@@ -158,8 +179,8 @@ fun LyricsPageContent(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
-    waveData: List<Byte>?,
+    playbackInfo: State<PlaybackInfo>,
+    waveData: State<List<Byte>?>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
@@ -169,18 +190,20 @@ fun LyricsPageContent(
         val windowSizeClass = LocalWindowSizeClass.current
         val progressiveBlur = LocalProgressiveBlurEnabled.current
 
-        val (cardBackground, cardContent) = getCardColors(state)
-        val (hypnoticColor1, hypnoticColor2) = getHypnoticColors(state)
+        // Play/pause only. derivedStateOf invalidates when the speed changes, not when the
+        // position does.
+        val speed by remember(playbackInfo) { derivedStateOf { playbackInfo.value.speed } }
+        // Handed to the synced lyric lists, which read it inside their item scopes.
+        val position = remember(playbackInfo) { { playbackInfo.value.position } }
+
+        val [cardBackground, cardContent] = getCardColors(state)
+        val [hypnoticColor1, hypnoticColor2] = getHypnoticColors(state)
         val waveColors = getWaveColors(state)
 
         var controlsVisible by remember { mutableStateOf(true) }
         var interactionCount by remember { mutableIntStateOf(0) }
 
-        val glowMultiplier by
-            animateFloatAsState(
-                targetValue = calculateGlowMultiplier(waveData),
-                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            )
+        val glowMultiplier = rememberGlowMultiplier(waveData)
 
         val top by remember { derivedStateOf { lazyListState.firstVisibleItemIndex } }
 
@@ -433,7 +456,8 @@ fun LyricsPageContent(
                                         } else if (lyricsState.song.ttmlLyrics != null) {
                                             SyllableSyncedLyrics(
                                                 state = state,
-                                                playbackInfo = playbackInfo,
+                                                position = position,
+                                                speed = speed,
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
@@ -446,7 +470,8 @@ fun LyricsPageContent(
                                         } else if (lyricsState.song.syncedLyrics != null) {
                                             LineSyncedLyrics(
                                                 state = state,
-                                                playbackInfo = playbackInfo,
+                                                position = position,
+                                                speed = speed,
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
@@ -570,7 +595,8 @@ fun LyricsPageContent(
                                             } else if (lyricsState.song.ttmlLyrics != null) {
                                                 SyllableSyncedLyrics(
                                                     state = state,
-                                                    playbackInfo = playbackInfo,
+                                                    position = position,
+                                                    speed = speed,
                                                     lazyListState = lazyListState,
                                                     cardContent = cardContent,
                                                     action = action,
@@ -584,7 +610,8 @@ fun LyricsPageContent(
                                             } else if (lyricsState.song.syncedLyrics != null) {
                                                 LineSyncedLyrics(
                                                     state = state,
-                                                    playbackInfo = playbackInfo,
+                                                    position = position,
+                                                    speed = speed,
                                                     lazyListState = lazyListState,
                                                     cardContent = cardContent,
                                                     action = action,
@@ -762,7 +789,7 @@ fun LyricsPageContent(
                                         state.lyricsBackground in audioDependentBackgrounds
                                     ) {
                                         glowBackground(
-                                            (24 * glowMultiplier).dp,
+                                            { (24 * glowMultiplier.value).dp },
                                             CircleShape,
                                             cardContent,
                                         )
@@ -773,7 +800,7 @@ fun LyricsPageContent(
                             Icon(
                                 painter =
                                     painterResource(
-                                        if (playbackInfo.speed == 0f) {
+                                        if (speed == 0f) {
                                             Res.drawable.play
                                         } else {
                                             Res.drawable.pause
@@ -883,7 +910,7 @@ private fun LyricsPagePreview() {
                     ),
             ),
         notificationAccess = true,
-        playbackInfo = PlaybackInfo(),
+        playbackInfo = remember { mutableStateOf(PlaybackInfo()) },
         isCustomisationsOpened = false,
         onOpenSearchSheet = {},
     )

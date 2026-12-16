@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -322,8 +324,8 @@ private fun LyricsScreen(
         onNavigateToCustomisations = {},
         onShare = {},
         action = {},
-        playbackInfo = playback,
-        waveData = null,
+        playbackInfo = remember(playback) { mutableStateOf(playback) },
+        waveData = remember { mutableStateOf<List<Byte>?>(null) },
         notificationAccess = true,
         isCustomisationsOpened = false,
         onOpenSearchSheet = {},

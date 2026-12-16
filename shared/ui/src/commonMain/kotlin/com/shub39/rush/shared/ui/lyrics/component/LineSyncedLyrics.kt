@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +60,6 @@ import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
 import com.shub39.rush.shared.ui.lyrics.LyricsState
-import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
 import com.shub39.rush.shared.ui.lyrics.TextPrefs
 import com.shub39.rush.shared.ui.lyrics.calculateLineProgress
 import com.shub39.rush.shared.ui.lyrics.getCurrentLyricIndex
@@ -75,7 +75,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun LineSyncedLyrics(
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    position: () -> Long,
+    speed: Float,
     lazyListState: LazyListState,
     cardContent: Color,
     action: (LyricsPageAction) -> Unit,
@@ -83,10 +84,10 @@ fun LineSyncedLyrics(
 ) {
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
     val syncedLyrics = song.syncedLyrics ?: return
-    val currentPlayingIndex =
-        remember(playbackInfo.position, syncedLyrics) {
-            getCurrentLyricIndex(playbackInfo.position, syncedLyrics).coerceAtLeast(0)
-        }
+
+    // O(log n) and cheap: caching it in a `remember` keyed on the position would re-create the slot
+    // entry ten times a second and never hit anyway.
+    val currentPlayingIndex = getCurrentLyricIndex(position(), syncedLyrics).coerceAtLeast(0)
 
     val romanizedSynced =
         remember(state.romanizationEnabled, song) {
@@ -95,57 +96,57 @@ fun LineSyncedLyrics(
 
     BaseSyncedLyrics(
         state = state,
-        playbackInfo = playbackInfo,
+        position = position,
+        speed = speed,
         lazyListState = lazyListState,
         items = syncedLyrics,
         currentPlayingIndex = currentPlayingIndex,
         itemKey = { index, lyric -> "${index}_${lyric.time}" },
         modifier = modifier,
     ) { index, lyric, blur ->
-        val nextTime = getNextLyricTime(index, syncedLyrics)
-        val currentTime = playbackInfo.position
+        // Read once per item composition, not per animation frame.
+        val currentTime = position()
         val isCurrent = index == currentPlayingIndex
+        val nextTime = getNextLyricTime(index, syncedLyrics)
 
-        val progress =
-            calculateLineProgress(
-                currentTime = currentTime,
-                startTime = lyric.time / 1000.0,
-                nextTime = nextTime?.toDouble()?.div(1000.0),
-            )
-
-        val animatedProgress by
+        val animatedProgress =
             animateFloatAsState(
-                targetValue = progress,
+                targetValue =
+                    calculateLineProgress(
+                        currentTime = currentTime,
+                        startTime = lyric.time / 1000.0,
+                        nextTime = nextTime?.toDouble()?.div(1000.0),
+                    ),
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "animatedProgress",
             )
 
-        val underTextAlpha by
+        val underTextAlpha =
             animateFloatAsState(
                 targetValue = if (isCurrent) 0.5f else 0.2f,
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "underTextAlpha",
             )
 
-        val scale by
+        val scale =
             animateFloatAsState(
                 targetValue = if (isCurrent) 1f else 0.8f,
                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 label = "scale",
             )
 
-        val textColor by
+        val textColor =
             animateColorAsState(
                 targetValue =
                     when {
-                        lyric.time <= playbackInfo.position -> cardContent
+                        lyric.time <= currentTime -> cardContent
                         else -> cardContent.copy(0.3f)
                     },
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "textColor",
             )
 
-        val glowAlpha by
+        val glowAlpha =
             animateDpAsState(
                 targetValue = if (!state.blurSyncedLyrics || !isCurrent) 0.dp else 2.dp,
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -167,18 +168,25 @@ fun LineSyncedLyrics(
     }
 }
 
+/**
+ * A single line of line-synced lyrics.
+ *
+ * Every animated value arrives as a [State] and is read where it is consumed: [scale] and
+ * [animatedProgress] are only read in the draw phase, so a running line animation no longer
+ * recomposes this composable on every frame.
+ */
 @Composable
 fun SyncedLyric(
     textPrefs: TextPrefs,
-    blur: Dp,
+    blur: State<Dp>,
     action: (LyricsPageAction) -> Unit,
     lyric: Lyric,
     romanizedText: String?,
-    underTextAlpha: Float,
-    glowAlpha: Dp,
-    textColor: Color,
-    scale: Float,
-    animatedProgress: Float,
+    underTextAlpha: State<Float>,
+    glowAlpha: State<Dp>,
+    textColor: State<Color>,
+    scale: State<Float>,
+    animatedProgress: State<Float>,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
@@ -190,11 +198,12 @@ fun SyncedLyric(
         Box(
             modifier =
                 Modifier.graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
+                        val currentScale = scale.value // Draw phase read
+                        scaleX = currentScale
+                        scaleY = currentScale
                         transformOrigin = textPrefs.lyricsAlignment.toTransformOrigin()
                     }
-                    .blur(radius = blur, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    .blur(radius = blur.value, edgeTreatment = BlurredEdgeTreatment.Unbounded)
                     .clip(MaterialTheme.shapes.medium)
                     .clickable {
                         action(LyricsPageAction.OnSeek(lyric.time))
@@ -208,17 +217,22 @@ fun SyncedLyric(
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 ) {
                     Box {
+                        // The glow layer animates at line boundaries only, so reading it here is
+                        // cheaper than an extra offscreen layer.
+                        val glowRadius = glowAlpha.value
+                        val color = textColor.value
+
                         Text(
                             text = lyric.text,
                             fontWeight = FontWeight.Bold,
-                            color = textColor.copy(alpha = underTextAlpha),
+                            color = color.copy(alpha = underTextAlpha.value),
                             fontSize = textPrefs.fontSize.sp,
                             letterSpacing = textPrefs.letterSpacing.sp,
                             lineHeight = textPrefs.lineHeight.sp,
                             textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
                             modifier =
                                 Modifier.blur(
-                                    radius = glowAlpha,
+                                    radius = glowRadius,
                                     edgeTreatment = BlurredEdgeTreatment.Unbounded,
                                 ),
                         )
@@ -226,7 +240,7 @@ fun SyncedLyric(
                         Text(
                             text = lyric.text,
                             fontWeight = FontWeight.Bold,
-                            color = textColor,
+                            color = color,
                             fontSize = textPrefs.fontSize.sp,
                             letterSpacing = textPrefs.letterSpacing.sp,
                             lineHeight = textPrefs.lineHeight.sp,
@@ -239,7 +253,7 @@ fun SyncedLyric(
                         Text(
                             text = romanizedText,
                             fontWeight = FontWeight.Normal,
-                            color = textColor.copy(alpha = 0.7f),
+                            color = textColor.value.copy(alpha = 0.7f),
                             fontSize = (textPrefs.fontSize * 0.75f).sp,
                             letterSpacing = textPrefs.letterSpacing.sp,
                             lineHeight = (textPrefs.lineHeight * 0.75f).sp,
@@ -250,8 +264,8 @@ fun SyncedLyric(
                 }
             } else {
                 DotLoadingProgress(
-                    progress = { animatedProgress },
-                    color = textColor,
+                    progress = { animatedProgress.value },
+                    color = textColor.value,
                     modifier = Modifier.padding(12.dp),
                 )
             }
@@ -312,11 +326,12 @@ private fun LineSyncedLyricsPreview() {
         Box(modifier = Modifier.fillMaxSize()) {
             LineSyncedLyrics(
                 state = state,
+                position = { position },
+                speed = 1f,
                 lazyListState = rememberLazyListState(),
                 cardContent = MaterialTheme.colorScheme.onSurface,
                 action = {},
                 modifier = Modifier.fillMaxSize(),
-                playbackInfo = PlaybackInfo(position = position, speed = 1f),
             )
         }
     }

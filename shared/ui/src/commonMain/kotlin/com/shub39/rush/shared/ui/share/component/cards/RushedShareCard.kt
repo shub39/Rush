@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -37,6 +35,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -86,11 +85,15 @@ fun RushedShareCard(
         Column(
             modifier = Modifier.fillMaxWidth().padding(pxToDp(48)).align(Alignment.BottomStart)
         ) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(pxToDp(16))) {
-                items(sortedLines.values.toList()) {
+            // A handful of lines rendered into a fixed box that never scrolls: a plain Column
+            // avoids the virtualisation, prefetch and item-animator machinery entirely. One
+            // remember also stops it re-allocating the list on every recomposition.
+            val lines = remember(sortedLines) { sortedLines.values.toList() }
+            Column(verticalArrangement = Arrangement.spacedBy(pxToDp(16))) {
+                lines.forEach { line ->
                     Card(colors = cardColors, shape = cardCorners) {
                         Text(
-                            text = it,
+                            text = line,
                             color = cardColors.contentColor,
                             style =
                                 MaterialTheme.typography.bodyMedium
