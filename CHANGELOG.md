@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.5.6
+- Updated translations
+- Performance and Stability fixes
+
 ## 7.5.5
 - Added toggle for Progressive blur on Look And Feel. Disabled by default on A16 and below
 
