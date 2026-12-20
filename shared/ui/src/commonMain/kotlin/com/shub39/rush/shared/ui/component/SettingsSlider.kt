@@ -28,7 +28,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -62,7 +62,8 @@ fun SettingSlider(
 ) {
     val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
 
-    LaunchedEffect(value) { if (sliderState.value != value) sliderState.value = value }
+    // The slider is synced with a single state write, so it needs no coroutine.
+    SideEffect(value) { if (sliderState.value != value) sliderState.value = value }
 
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

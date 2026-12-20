@@ -29,66 +29,72 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
-import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
+/**
+ * The scrolling list shared by every synced-lyrics flavour.
+ *
+ * [position] is a provider rather than a value: the playback position changes ten times a second
+ * and reading it here would recompose the whole list container on every tick. Only the item that
+ * reads it, and the leaves that read the animated states, are invalidated.
+ */
 @Composable
 fun <T> BaseSyncedLyrics(
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    position: () -> Long,
+    speed: Float,
     lazyListState: LazyListState,
     items: List<T>,
     currentPlayingIndex: Int,
     modifier: Modifier = Modifier,
     itemKey: ((Int, T) -> Any)? = null,
-    itemContent: @Composable LazyItemScope.(index: Int, item: T, blur: Dp) -> Unit,
+    itemContentType: (T) -> Any = { "lyric" },
+    itemContent: @Composable LazyItemScope.(index: Int, item: T, blur: State<Dp>) -> Unit,
 ) {
     val isUserScrolling by lazyListState.interactionSource.collectIsDraggedAsState()
     var pauseAutoScroll by remember { mutableStateOf(false) }
+
     val density = LocalDensity.current
 
+    // Only read from the scroll coroutine below: writing it from layout must never invalidate
+    // composition, and it must never be an effect key or the scroll animation restarts on every
+    // measurement.
     val itemHeights = remember { mutableStateMapOf<Int, Int>() }
 
-    val lineSpacing =
-        remember(state.textPrefs.lineHeight, density) {
-            with(density) { state.textPrefs.lineHeight.sp.toDp() / 2 }
-        }
+    // A division, not worth a slot table entry.
+    val lineSpacing = with(density) { state.textPrefs.lineHeight.sp.toDp() / 2 }
 
     // updater for synced lyrics
-    LaunchedEffect(
-        currentPlayingIndex,
-        pauseAutoScroll,
-        isUserScrolling,
-        playbackInfo.speed,
-        itemHeights[currentPlayingIndex],
-    ) {
-        if (
-            currentPlayingIndex < 0 ||
-                pauseAutoScroll ||
-                isUserScrolling ||
-                playbackInfo.speed == 0f
-        ) {
+    LaunchedEffect(currentPlayingIndex, pauseAutoScroll, isUserScrolling, speed) {
+        if (currentPlayingIndex < 0 || pauseAutoScroll || isUserScrolling || speed == 0f) {
             return@LaunchedEffect
         }
 
-        val viewportHeight =
-            lazyListState.layoutInfo.viewportEndOffset -
-                lazyListState.layoutInfo.viewportStartOffset
-        val itemHeight = itemHeights[currentPlayingIndex] ?: 0
+        // Cheap, computed once per line change, and from the layout info the list already keeps.
+        val layoutInfo = lazyListState.layoutInfo
+        val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+        val itemHeight =
+            layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentPlayingIndex }?.size
+                ?: itemHeights[currentPlayingIndex]
+                // Off-screen lines have never been measured. Lyric lines are close enough in
+                // height that any visible one is a better estimate than zero.
+                ?: layoutInfo.visibleItemsInfo.firstOrNull()?.size
+                ?: 0
         val centerOffset = (viewportHeight / 3) - (itemHeight / 2)
         val distance = abs(currentPlayingIndex - lazyListState.firstVisibleItemIndex)
 
@@ -118,8 +124,12 @@ fun <T> BaseSyncedLyrics(
         verticalArrangement = Arrangement.spacedBy(lineSpacing),
         state = lazyListState,
     ) {
-        itemsIndexed(items = items, key = itemKey) { index, item ->
-            val blur by
+        itemsIndexed(
+            items = items,
+            key = itemKey ?: { index, _ -> index },
+            contentType = { _, item -> itemContentType(item) },
+        ) { index, item ->
+            val blur =
                 animateDpAsState(
                     targetValue =
                         if (!state.blurSyncedLyrics || pauseAutoScroll) 0.dp
@@ -129,7 +139,7 @@ fun <T> BaseSyncedLyrics(
                 )
 
             BaseSyncedItemWrapper(
-                onHeightMeasured = { itemHeights[index] = it },
+                onHeightMeasured = { if (index == currentPlayingIndex) itemHeights[index] = it },
                 content = { itemContent(index, item, blur) },
             )
         }
@@ -142,10 +152,9 @@ private fun BaseSyncedItemWrapper(
     content: @Composable (BoxScope.() -> Unit),
 ) {
     Box(
-        modifier =
-            Modifier.onGloballyPositioned { layoutCoordinates ->
-                onHeightMeasured(layoutCoordinates.size.height)
-            },
+        // onSizeChanged only fires when the size changes, unlike onGloballyPositioned which fires
+        // on every scroll frame.
+        modifier = Modifier.onSizeChanged { onHeightMeasured(it.height) },
         content = content,
     )
 }

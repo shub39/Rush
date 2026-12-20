@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
@@ -104,13 +106,16 @@ fun updateSelectedLines(
     }
 }
 
-fun getCurrentLyricIndex(playbackPosition: Long, lyrics: List<Lyric>): Int {
-    return if (lyrics.indexOfLast { it.time <= playbackPosition } < 0) {
-        0
-    } else {
-        lyrics.indexOfLast { it.time <= playbackPosition }
-    }
-}
+/**
+ * Index of the last line that has already started at [playbackPosition], or 0 before the first one.
+ *
+ * One pass, not the two this used to make. It stays a linear scan on purpose: [parseLyrics] keeps
+ * the file order and an LRC file is not guaranteed to be chronological, so a binary search would
+ * return an arbitrary index for an out-of-order file. A few hundred lines scanned ten times a
+ * second is not measurable, the caching around it was the cost.
+ */
+fun getCurrentLyricIndex(playbackPosition: Long, lyrics: List<Lyric>): Int =
+    lyrics.indexOfLast { it.time <= playbackPosition }.coerceAtLeast(0)
 
 fun calculateLineProgress(currentTime: Long, startTime: Double, nextTime: Double?): Float {
     return nextTime?.let { nt ->
@@ -228,11 +233,17 @@ fun BoxScope.ApplyLyricsBackground(
     background: LyricsBackground,
     artUrl: String?,
     cardBackground: Color,
-    waveData: List<Byte>?,
+    // A State, not a value: the fft frames arrive at capture rate and only the visualizer that
+    // reads it should be invalidated, never this composable or the page that hosts it.
+    waveData: State<List<Byte>?>,
     waveColors: WaveColors,
     hypnoticColor1: Color,
     hypnoticColor2: Color,
 ) {
+    // Read once in this scope: only this composable, and with it the chosen visualizer, is
+    // invalidated when the capture arrives.
+    val wave = waveData.value
+
     when (background) {
         ALBUM_ART -> {
             ArtFromUrl(imageUrl = artUrl, modifier = Modifier.blur(80.dp).matchParentSize())
@@ -245,7 +256,7 @@ fun BoxScope.ApplyLyricsBackground(
 
         WAVE -> {
             WaveVisualizer(
-                waveData = waveData,
+                waveData = wave,
                 colors = waveColors,
                 modifier = Modifier.matchParentSize(),
             )
@@ -253,17 +264,21 @@ fun BoxScope.ApplyLyricsBackground(
 
         GRADIENT -> {
             GradientVisualizer(
-                waveData = waveData,
+                waveData = wave,
                 colors = waveColors,
                 modifier = Modifier.matchParentSize(),
             )
         }
 
         HYPNOTIC -> {
-            HypnoticVisualizer(
-                modifier = Modifier.matchParentSize(),
-                colors = generateGradientColors(hypnoticColor1, hypnoticColor2),
-            )
+            // Six colours plus six blends. Hoisted so the list is only rebuilt when the extracted
+            // colours actually change.
+            val colors =
+                remember(hypnoticColor1, hypnoticColor2) {
+                    generateGradientColors(hypnoticColor1, hypnoticColor2)
+                }
+
+            HypnoticVisualizer(modifier = Modifier.matchParentSize(), colors = colors)
         }
 
         SOLID_COLOR -> {
@@ -273,7 +288,7 @@ fun BoxScope.ApplyLyricsBackground(
         CURVE -> {
             CurveVisualizer(
                 modifier = Modifier.matchParentSize(),
-                waveData = waveData,
+                waveData = wave,
                 colors = waveColors,
             )
         }

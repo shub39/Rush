@@ -60,15 +60,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.State
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,6 +115,7 @@ import com.shub39.rush.shared.ui.lyrics.SearchState
 import com.shub39.rush.shared.ui.lyrics.calculateGlowMultiplier
 import com.shub39.rush.shared.ui.lyrics.component.Actions
 import com.shub39.rush.shared.ui.lyrics.component.ActionsState
+import com.shub39.rush.shared.ui.lyrics.component.CardColorPair
 import com.shub39.rush.shared.ui.lyrics.component.ErrorCard
 import com.shub39.rush.shared.ui.lyrics.component.FetchingCard
 import com.shub39.rush.shared.ui.lyrics.component.LineSyncedLyrics
@@ -134,9 +136,25 @@ import com.shub39.rush.shared.ui.theme.flexFontRounded
 import com.shub39.rush.shared.ui.toAlignment
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
+
+/** How long the playback controls stay on screen after the last interaction. */
+private val AutoHideControlsDelay = 5_000.milliseconds
+
+/**
+ * The pulse of the playback button. Its own composable so that the fft frames, which arrive at
+ * capture rate, only invalidate this animation and not the page that hosts it.
+ */
+@Composable
+private fun rememberGlowMultiplier(waveData: State<List<Byte>?>): State<Float> =
+    animateFloatAsState(
+        targetValue = calculateGlowMultiplier(waveData.value),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "glowMultiplier",
+    )
 
 @Composable
 expect fun LyricsPage(
@@ -145,12 +163,20 @@ expect fun LyricsPage(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
+    playbackInfo: State<PlaybackInfo>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
 )
 
+/**
+ * The lyrics screen.
+ *
+ * [playbackInfo] and [waveData] are `State`s and never values. The position ticks ten times a
+ * second and the fft frames arrive at capture rate, so unwrapping them here would recompose this
+ * whole page (colour extraction, gradients, background) on every one of those ticks. Only the
+ * composables that actually read them are invalidated.
+ */
 @Composable
 fun LyricsPageContent(
     modifier: Modifier = Modifier,
@@ -158,8 +184,8 @@ fun LyricsPageContent(
     onShare: () -> Unit,
     action: (LyricsPageAction) -> Unit,
     state: LyricsPageState,
-    playbackInfo: PlaybackInfo,
-    waveData: List<Byte>?,
+    playbackInfo: State<PlaybackInfo>,
+    waveData: State<List<Byte>?>,
     notificationAccess: Boolean,
     isCustomisationsOpened: Boolean,
     onOpenSearchSheet: () -> Unit,
@@ -169,20 +195,41 @@ fun LyricsPageContent(
         val windowSizeClass = LocalWindowSizeClass.current
         val progressiveBlur = LocalProgressiveBlurEnabled.current
 
-        val (cardBackground, cardContent) = getCardColors(state)
-        val (hypnoticColor1, hypnoticColor2) = getHypnoticColors(state)
+        // Play/pause only. A ComputedState invalidates when the speed changes, not when the
+        // position does, and there is nothing worth caching here.
+        val speed by remember(playbackInfo) { computedStateOf { playbackInfo.value.speed } }
+        // Handed to the synced lyric lists, which read it inside their item scopes.
+        val position = remember(playbackInfo) { { playbackInfo.value.position } }
+
+        // Read through first/second rather than a destructuring declaration: ktfmt cannot parse the
+        // square-bracket form the IDE inspection asks for, and a destructuring would be rewritten
+        // to it on every save.
+        val cardColors = getCardColors(state)
+        val cardBackground = cardColors.first
+        val cardContent = cardColors.second
+        val hypnoticColors = getHypnoticColors(state)
+        val hypnoticColor1 = hypnoticColors.first
+        val hypnoticColor2 = hypnoticColors.second
         val waveColors = getWaveColors(state)
+        // One instance for the whole page: rebuilding the pair per card allocated on every
+        // recomposition, and a pair is not a stable argument.
+        val contentColors =
+            remember(cardContent, cardBackground) {
+                CardColorPair(content = cardContent, background = cardBackground)
+            }
 
         var controlsVisible by remember { mutableStateOf(true) }
-        var interactionCount by remember { mutableIntStateOf(0) }
+        // Pointer events arrive at input rate. They are only a trigger for the hide timer, so they
+        // must never be read in composition: a counter used as an effect key recomposed this whole
+        // page while the finger moved.
+        val interactions = remember { mutableIntStateOf(0) }
 
-        val glowMultiplier by
-            animateFloatAsState(
-                targetValue = calculateGlowMultiplier(waveData),
-                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            )
+        val glowMultiplier = rememberGlowMultiplier(waveData)
 
-        val top by remember { derivedStateOf { lazyListState.firstVisibleItemIndex } }
+        // Only invalidates when the art actually has to leave or come back, not on every item
+        // boundary crossed while scrolling.
+        val showArt by
+            remember(lazyListState) { computedStateOf { lazyListState.firstVisibleItemIndex <= 2 } }
 
         // The size of the card and not of the overlay, which animates: the lyrics are fitted again
         // when this changes, so it should change once and not on every frame.
@@ -228,11 +275,16 @@ fun LyricsPageContent(
             action(LyricsPageAction.OnSetPosition(0))
         }
 
-        LaunchedEffect(controlsVisible, state.hideUI, interactionCount) {
-            if (controlsVisible && state.hideUI) {
-                delay(5000.milliseconds)
-                controlsVisible = false
-            }
+        // The counter is observed from a coroutine instead of as an effect key, so a drag no
+        // longer recomposes the page, and collectLatest restarts the timer on every new value.
+        // snapshotFlow emits the current value on subscription, so the start-up behaviour stands.
+        LaunchedEffect(state.hideUI) {
+            if (!state.hideUI) return@LaunchedEffect
+            snapshotFlow { interactions.intValue }
+                .collectLatest {
+                    delay(AutoHideControlsDelay)
+                    controlsVisible = false
+                }
         }
 
         // Content Start
@@ -242,8 +294,10 @@ fun LyricsPageContent(
                     awaitPointerEventScope {
                         while (true) {
                             awaitPointerEvent(pass = PointerEventPass.Initial)
+                            // Showing the controls is one deduplicated write; restarting the hide
+                            // timer only writes an int, which nothing reads in composition.
                             controlsVisible = true
-                            interactionCount++
+                            interactions.intValue++
                         }
                     }
                 }
@@ -272,17 +326,14 @@ fun LyricsPageContent(
                         }
 
                         is LyricsState.Fetching -> {
-                            FetchingCard(
-                                fetching = lyricsState.name,
-                                colors = Pair(cardContent, cardBackground),
-                            )
+                            FetchingCard(fetching = lyricsState.name, colors = contentColors)
                         }
 
                         is LyricsState.LyricsError -> {
                             ErrorCard(
                                 error = lyricsState.errorCode,
                                 debugMessage = lyricsState.debugMessage,
-                                colors = Pair(cardContent, cardBackground),
+                                colors = contentColors,
                             )
                         }
 
@@ -330,7 +381,7 @@ fun LyricsPageContent(
                                                 // stops scrolling from changing that space.
                                                 if (!state.fitToScreen) {
                                                     AnimatedVisibility(
-                                                        visible = top <= 2 && !state.sync
+                                                        visible = showArt && !state.sync
                                                     ) {
                                                         ArtFromUrl(
                                                             imageUrl = lyricsState.song.artUrl!!,
@@ -433,7 +484,8 @@ fun LyricsPageContent(
                                         } else if (lyricsState.song.ttmlLyrics != null) {
                                             SyllableSyncedLyrics(
                                                 state = state,
-                                                playbackInfo = playbackInfo,
+                                                position = position,
+                                                speed = speed,
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
@@ -446,7 +498,8 @@ fun LyricsPageContent(
                                         } else if (lyricsState.song.syncedLyrics != null) {
                                             LineSyncedLyrics(
                                                 state = state,
-                                                playbackInfo = playbackInfo,
+                                                position = position,
+                                                speed = speed,
                                                 lazyListState = lazyListState,
                                                 cardContent = cardContent,
                                                 action = action,
@@ -466,15 +519,18 @@ fun LyricsPageContent(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                         ) {
-                                            val visible by
+                                            val controlsAlpha =
                                                 animateFloatAsState(
-                                                    targetValue = if (controlsVisible) 1f else 0f
+                                                    targetValue = if (controlsVisible) 1f else 0f,
+                                                    label = "controlsAlpha",
                                                 )
                                             Column(
                                                 modifier =
                                                     Modifier.animateContentSize()
                                                         .verticalScroll(rememberScrollState())
-                                                        .alpha(visible)
+                                                        .graphicsLayer {
+                                                            alpha = controlsAlpha.value
+                                                        }
                                             ) {
                                                 Actions(
                                                     state = actionsState,
@@ -570,7 +626,8 @@ fun LyricsPageContent(
                                             } else if (lyricsState.song.ttmlLyrics != null) {
                                                 SyllableSyncedLyrics(
                                                     state = state,
-                                                    playbackInfo = playbackInfo,
+                                                    position = position,
+                                                    speed = speed,
                                                     lazyListState = lazyListState,
                                                     cardContent = cardContent,
                                                     action = action,
@@ -584,7 +641,8 @@ fun LyricsPageContent(
                                             } else if (lyricsState.song.syncedLyrics != null) {
                                                 LineSyncedLyrics(
                                                     state = state,
-                                                    playbackInfo = playbackInfo,
+                                                    position = position,
+                                                    speed = speed,
                                                     lazyListState = lazyListState,
                                                     cardContent = cardContent,
                                                     action = action,
@@ -616,18 +674,14 @@ fun LyricsPageContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val autoChangeAlpha by
-                    animateFloatAsState(
-                        targetValue = if (state.rushEnabled) 1f else 0f,
-                        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        label = "autoChangeAlpha",
-                    )
-
-                if (autoChangeAlpha > 0f) {
-                    Box(
-                        modifier =
-                            Modifier.widthIn(max = 150.dp).graphicsLayer { alpha = autoChangeAlpha }
-                    ) {
+                // AnimatedVisibility rather than an animated alpha: the overlay is taken out of
+                // the composition when it is hidden, and no animated float is read in composition.
+                AnimatedVisibility(
+                    visible = state.rushEnabled,
+                    enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                ) {
+                    Box(modifier = Modifier.widthIn(max = 150.dp)) {
                         AnimatedContent(
                             targetState = state.searchState,
                             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -762,7 +816,7 @@ fun LyricsPageContent(
                                         state.lyricsBackground in audioDependentBackgrounds
                                     ) {
                                         glowBackground(
-                                            (24 * glowMultiplier).dp,
+                                            { (24 * glowMultiplier.value).dp },
                                             CircleShape,
                                             cardContent,
                                         )
@@ -773,7 +827,7 @@ fun LyricsPageContent(
                             Icon(
                                 painter =
                                     painterResource(
-                                        if (playbackInfo.speed == 0f) {
+                                        if (speed == 0f) {
                                             Res.drawable.play
                                         } else {
                                             Res.drawable.pause
@@ -883,7 +937,7 @@ private fun LyricsPagePreview() {
                     ),
             ),
         notificationAccess = true,
-        playbackInfo = PlaybackInfo(),
+        playbackInfo = remember { mutableStateOf(PlaybackInfo()) },
         isCustomisationsOpened = false,
         onOpenSearchSheet = {},
     )

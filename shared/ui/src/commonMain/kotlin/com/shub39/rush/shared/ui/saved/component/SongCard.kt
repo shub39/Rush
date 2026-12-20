@@ -24,13 +24,19 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.dataclasses.Song
 import com.shub39.rush.shared.ui.component.ArtFromUrl
+import com.shub39.rush.shared.ui.navigation.LocalSharedTransitionScope
 import com.shub39.rush.shared.ui.navigation.getImageBoundsTransform
 import com.shub39.rush.shared.ui.navigation.getTextBoundsTransform
 import com.shub39.rush.shared.ui.navigation.rushSharedBounds
@@ -38,23 +44,51 @@ import org.jetbrains.compose.resources.painterResource
 import rush.shared.ui.generated.resources.Res
 import rush.shared.ui.generated.resources.delete
 
+/**
+ * The shared transition keys of one song, built once per song instead of being concatenated five
+ * times per item on every recomposition of the saved list.
+ */
+private class SongSharedKeys(title: String, artists: String) {
+    val card = "song_card_${title}_$artists"
+    val art = "song_art_${title}_$artists"
+    val text = "song_title_${title}_$artists"
+    val artist = "song_artist_${title}_$artists"
+}
+
 @Composable
 fun SongCard(song: Song, onClick: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+    // Keyed on the two fields the keys are made of: hashing the whole Song would compare its
+    // lyrics strings on every recomposition.
+    val keys = remember(song.title, song.artists) { SongSharedKeys(song.title, song.artists) }
+    val sharedTransitionScope = LocalSharedTransitionScope.current
+
+    // Shared transitions are only instantiated for items that reach the viewport, so the items the
+    // list pre-fetches during a fling never allocate a transition scope.
+    var visible by remember { mutableStateOf(false) }
+    val transitionsEnabled = visible && sharedTransitionScope != null
+
     ListItem(
         modifier =
             modifier
-                .rushSharedBounds(
-                    "song_card_${song.title}_${song.artists}",
-                    getTextBoundsTransform(),
+                .onVisibilityChanged(minFractionVisible = 0.01f) { visible = it }
+                .then(
+                    if (transitionsEnabled) {
+                        Modifier.rushSharedBounds(keys.card, getTextBoundsTransform())
+                    } else {
+                        Modifier
+                    }
                 )
                 .clickable { onClick() },
         leadingContent = {
             ArtFromUrl(
                 imageUrl = song.artUrl,
                 modifier =
-                    Modifier.rushSharedBounds(
-                            "song_art_${song.title}_${song.artists}",
-                            getImageBoundsTransform(),
+                    Modifier.then(
+                            if (transitionsEnabled) {
+                                Modifier.rushSharedBounds(keys.art, getImageBoundsTransform())
+                            } else {
+                                Modifier
+                            }
                         )
                         .size(70.dp)
                         .clip(MaterialTheme.shapes.small),
@@ -67,7 +101,14 @@ fun SongCard(song: Song, onClick: () -> Unit, onDelete: () -> Unit, modifier: Mo
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.rushSharedBounds("song_title_${song.title}_${song.artists}"),
+                modifier =
+                    Modifier.then(
+                        if (transitionsEnabled) {
+                            Modifier.rushSharedBounds(keys.text)
+                        } else {
+                            Modifier
+                        }
+                    ),
             )
         },
         supportingContent = {
@@ -76,7 +117,14 @@ fun SongCard(song: Song, onClick: () -> Unit, onDelete: () -> Unit, modifier: Mo
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.rushSharedBounds("song_artist_${song.title}_${song.artists}"),
+                modifier =
+                    Modifier.then(
+                        if (transitionsEnabled) {
+                            Modifier.rushSharedBounds(keys.artist)
+                        } else {
+                            Modifier
+                        }
+                    ),
             )
         },
         trailingContent = {

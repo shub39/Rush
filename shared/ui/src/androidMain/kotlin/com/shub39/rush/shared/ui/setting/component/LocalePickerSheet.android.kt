@@ -140,6 +140,7 @@ actual fun LocalePickerSheet(onDismissRequest: () -> Unit, modifier: Modifier) {
                 itemsIndexed(
                     items = supportedLocaleList,
                     key = { index: Int, locale: AppLocale -> "${index}_${locale.name}" },
+                    contentType = { _, _ -> "locale" },
                 ) { index, it ->
                     val selected = !currentLocales.isEmpty && it.locale == currentLocales.get(0)
 

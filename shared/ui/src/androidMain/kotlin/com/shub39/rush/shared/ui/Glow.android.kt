@@ -18,7 +18,7 @@ package com.shub39.rush.shared.ui
 
 import android.graphics.Paint as AndroidPaint
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -43,28 +43,33 @@ private fun AndroidPaint.applyShadowLayer(
     }
 }
 
-/** Creates a "glowing" background of specified [shape] and [color] */
+/**
+ * Creates a "glowing" background of specified [shape] and [color].
+ *
+ * The [Path] and [Paint] are built once per size change by [drawWithCache], and the animated
+ * [radius], [xShifting] and [yShifting] are only read while drawing, so an animated glow never
+ * recomposes its caller and never allocates inside the draw loop.
+ */
 actual fun Modifier.glowBackground(
-    radius: Dp,
+    radius: () -> Dp,
     shape: Shape,
     color: Color,
-    xShifting: Dp,
-    yShifting: Dp,
-): Modifier = drawBehind {
+    xShifting: () -> Dp,
+    yShifting: () -> Dp,
+): Modifier = drawWithCache {
     val path =
-        when (val outline = shape.createOutline(size, layoutDirection, Density(density))) {
+        when (val outline = shape.createOutline(size, layoutDirection, this)) {
             is Outline.Generic -> outline.path
             is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
             is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
         }
     val density = Density(density)
-    drawContext.canvas.nativeCanvas.apply {
-        drawPath(
-            path.asAndroidPath(),
-            Paint()
-                .apply { this.color = Color.Transparent }
-                .nativePaint
-                .applyShadowLayer(radius, xShifting, yShifting, color, density),
-        )
+    val paint = Paint().apply { this.color = Color.Transparent }.nativePaint
+    val androidPath = path.asAndroidPath()
+
+    onDrawBehind {
+        paint.applyShadowLayer(radius(), xShifting(), yShifting(), color, density)
+
+        drawContext.canvas.nativeCanvas.drawPath(androidPath, paint)
     }
 }

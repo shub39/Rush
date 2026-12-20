@@ -133,40 +133,54 @@ fun PlainLyrics(
         }
     val fitting = state.fitToScreen && nonEmptyItems.isNotEmpty()
 
+    // BoxWithConstraints subcomposes, and only the fit calculation needs the constraints. When the
+    // lyrics scroll, the list is laid out directly instead of inside a subcomposition.
+    if (!fitting) {
+        PlainLyricsList(
+            state = state,
+            song = song,
+            items = nonEmptyItems,
+            romanizedLyrics = romanizedLyrics,
+            textPrefs = state.textPrefs,
+            lineGap = with(LocalDensity.current) { lineGap(state.textPrefs, fitting = false) },
+            lyricPadding = LyricPadding,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 64.dp),
+            // There is no room for the actions when the lyrics take up the whole page
+            showBottomActions = true,
+            lazyListState = lazyListState,
+            cardContent = cardContent,
+            action = action,
+            onOpenSearchSheet = onOpenSearchSheet,
+            modifier = modifier.fillMaxSize(),
+        )
+        return
+    }
+
     BoxWithConstraints(modifier = modifier) {
         val fitPadding = fitContentPadding(fitInsets, fitOverlayClearance)
         val textPrefs =
-            if (fitting) {
-                rememberFittedTextPrefs(
-                    items = nonEmptyItems,
-                    romanizedLyrics = romanizedLyrics,
-                    textPrefs = state.textPrefs,
-                    contentPadding = fitPadding,
-                    maxWidth = constraints.maxWidth,
-                    maxHeight = constraints.maxHeight,
-                )
-            } else {
-                state.textPrefs
-            }
+            rememberFittedTextPrefs(
+                items = nonEmptyItems,
+                romanizedLyrics = romanizedLyrics,
+                textPrefs = state.textPrefs,
+                contentPadding = fitPadding,
+                maxWidth = constraints.maxWidth,
+                maxHeight = constraints.maxHeight,
+            )
 
         // The 48dp touch target of every line would decide how many lines fit, not the font size
-        CompositionLocalProvider(
-            LocalMinimumInteractiveComponentSize provides
-                if (fitting) 0.dp else LocalMinimumInteractiveComponentSize.current
-        ) {
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
             PlainLyricsList(
                 state = state,
                 song = song,
                 items = nonEmptyItems,
                 romanizedLyrics = romanizedLyrics,
                 textPrefs = textPrefs,
-                lineGap = with(LocalDensity.current) { lineGap(textPrefs, fitting) },
-                lyricPadding = if (fitting) FitLyricPadding else LyricPadding,
-                contentPadding =
-                    if (fitting) fitPadding
-                    else PaddingValues(horizontal = 16.dp, vertical = 64.dp),
+                lineGap = with(LocalDensity.current) { lineGap(textPrefs, fitting = true) },
+                lyricPadding = FitLyricPadding,
+                contentPadding = fitPadding,
                 // There is no room for the actions when the lyrics take up the whole page
-                showBottomActions = !fitting,
+                showBottomActions = false,
                 lazyListState = lazyListState,
                 cardContent = cardContent,
                 action = action,
@@ -221,7 +235,7 @@ private fun PlainLyricsList(
                     )
 
                 PlainLyric(
-                    entry = it.toPair(),
+                    text = it.value,
                     romanizedText = romanizedLyrics[it.key],
                     containerColor = containerColor,
                     textPrefs = textPrefs,
@@ -380,7 +394,7 @@ private fun PlainLyricsList(
 @Composable
 fun PlainLyric(
     textPrefs: TextPrefs,
-    entry: Pair<Int, String>,
+    text: String,
     romanizedText: String?,
     onClick: () -> Unit,
     containerColor: Color,
@@ -388,6 +402,14 @@ fun PlainLyric(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = LyricPadding,
 ) {
+    // Both styles are constant for a given [TextPrefs], so they survive recomposition instead of
+    // being rebuilt (and re-merged with the local style) on every frame of a selection animation.
+    val localTextStyle = LocalTextStyle.current
+    val lyricStyle =
+        remember(textPrefs, localTextStyle) { localTextStyle.merge(textPrefs.lyricStyle()) }
+    val romanizedStyle =
+        remember(textPrefs, localTextStyle) { localTextStyle.merge(textPrefs.romanizedStyle()) }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = textPrefs.lyricsAlignment.toArrangement(),
@@ -402,14 +424,11 @@ fun PlainLyric(
                 horizontalAlignment = textPrefs.lyricsAlignment.toAlignment(),
                 modifier = Modifier.padding(contentPadding),
             ) {
-                Text(
-                    text = entry.second,
-                    style = LocalTextStyle.current.merge(textPrefs.lyricStyle()),
-                )
+                Text(text = text, style = lyricStyle)
                 if (!romanizedText.isNullOrBlank()) {
                     Text(
                         text = romanizedText,
-                        style = LocalTextStyle.current.merge(textPrefs.romanizedStyle()),
+                        style = romanizedStyle,
                         color = cardContent.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = RomanizedTopPadding),
                     )

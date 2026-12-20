@@ -46,8 +46,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -388,13 +388,16 @@ private fun SavedSongsPane(
                     TITLE_DESC -> state.songsDesc
                 }
             val listState = rememberLazyListState()
+            // ComputedState, not DerivedState: the value is a boolean behind a fast-changing
+            // scroll state, and there is nothing to cache.
             val showBottomBarListener by remember {
-                derivedStateOf {
+                computedStateOf {
                     listState.firstVisibleItemIndex == 0 || listState.lastScrolledBackward
                 }
             }
 
-            LaunchedEffect(showBottomBarListener) { onShowBottomBarChange(showBottomBarListener) }
+            // Nothing suspends and nothing needs cancelling, so no coroutine is needed.
+            SideEffect(showBottomBarListener) { onShowBottomBarChange(showBottomBarListener) }
 
             LazierColumn(
                 state = listState,
@@ -403,7 +406,7 @@ private fun SavedSongsPane(
                 extraPadding = extraPadding,
                 blur = blur,
             ) {
-                items(items = songs, key = { it.id }) { song ->
+                items(items = songs, key = { it.id }, contentType = { "song_card" }) { song ->
                     SongCard(
                         song = song,
                         onDelete = { onAction(SavedPageAction.OnDeleteSong(song)) },

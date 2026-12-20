@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 
 actual fun Modifier.glowBackground(
-    radius: Dp,
+    radius: () -> Dp,
     shape: Shape,
     color: Color,
-    xShifting: Dp,
-    yShifting: Dp,
+    xShifting: () -> Dp,
+    yShifting: () -> Dp,
 ): Modifier = Modifier

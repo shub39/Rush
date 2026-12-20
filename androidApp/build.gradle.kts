@@ -23,8 +23,8 @@ plugins {
 }
 
 val appName = "Rush"
-val appVersionName = "7.5.5"
-val appVersionCode = 7550
+val appVersionName = "7.5.6"
+val appVersionCode = 7560
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
@@ -47,24 +47,18 @@ android {
     buildTypes {
         release {
             resValue("string", "app_name", appName)
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         create("beta") {
             resValue("string", "app_name", "$appName Beta")
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta$gitHash"
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         debug {

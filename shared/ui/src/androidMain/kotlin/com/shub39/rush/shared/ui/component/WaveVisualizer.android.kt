@@ -19,10 +19,12 @@ package com.shub39.rush.shared.ui.component
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import com.shub39.rush.shared.core.dataclasses.WaveColors
@@ -45,47 +47,62 @@ import kotlin.math.absoluteValue
 actual fun WaveVisualizer(waveData: List<Byte>?, colors: WaveColors, modifier: Modifier) {
     if (waveData.isNullOrEmpty()) return
 
-    val bassBucket = waveData.bassBucket().map { it.toInt().absoluteValue }
-    val midBucket = waveData.midBucket().map { it.toInt().absoluteValue }
-    val trebleBucket = waveData.trebleBucket().map { it.toInt().absoluteValue }
+    // One pass per bucket. Mapping each bucket into a second list only to read its maximum was
+    // three throwaway lists on every fft frame.
+    val bassPeak =
+        remember(waveData) { waveData.bassBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0 }
+    val midPeak =
+        remember(waveData) { waveData.midBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0 }
+    val treblePeak =
+        remember(waveData) { waveData.trebleBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0 }
 
     val bassMax by
         animateFloatAsState(
-            targetValue = bassBucket.maxOrNull()?.toFloat() ?: 0f,
+            targetValue = bassPeak.toFloat(),
             animationSpec =
                 spring(
                     stiffness = Spring.StiffnessVeryLow,
                     dampingRatio = Spring.DampingRatioNoBouncy,
                 ),
+            label = "bass",
         )
     val midMax by
         animateFloatAsState(
-            targetValue = midBucket.maxOrNull()?.toFloat() ?: 0f,
+            targetValue = midPeak.toFloat(),
             animationSpec =
                 spring(
                     stiffness = Spring.StiffnessVeryLow,
                     dampingRatio = Spring.DampingRatioNoBouncy,
                 ),
+            label = "mid",
         )
     val trebleMax by
         animateFloatAsState(
-            targetValue = trebleBucket.maxOrNull()?.toFloat() ?: 0f,
+            targetValue = treblePeak.toFloat(),
             animationSpec =
                 spring(
                     stiffness = Spring.StiffnessVeryLow,
                     dampingRatio = Spring.DampingRatioNoBouncy,
                 ),
+            label = "treble",
         )
 
-    Canvas(modifier) {
-        val width = size.width
-        val height = size.height / 2
+    val waveColor = remember(colors) { Color(colors.cardWaveBackground) }
 
-        val path =
-            Path().apply {
-                moveTo(0f, size.height)
-                lineTo(0f, height * (1 - midMax / 128f))
-                cubicTo(
+    // The path is allocated once per size and rewound each frame, and the animated values are read
+    // in the draw phase, so a frame no longer puts a path and a colour on the heap.
+    Box(
+        modifier.drawWithCache {
+            val path = Path()
+
+            onDrawBehind {
+                val width = size.width
+                val height = size.height / 2
+
+                path.rewind()
+                path.moveTo(0f, size.height)
+                path.lineTo(0f, height * (1 - midMax / 128f))
+                path.cubicTo(
                     width / 4,
                     height * (1 - midMax / 128f),
                     width / 4,
@@ -93,7 +110,7 @@ actual fun WaveVisualizer(waveData: List<Byte>?, colors: WaveColors, modifier: M
                     width / 2,
                     height * (1 - bassMax / 128f),
                 )
-                cubicTo(
+                path.cubicTo(
                     width * 3 / 4,
                     height * (1 - bassMax / 128f),
                     width * 3 / 4,
@@ -101,10 +118,11 @@ actual fun WaveVisualizer(waveData: List<Byte>?, colors: WaveColors, modifier: M
                     width,
                     height * (1 - trebleMax / 128f),
                 )
-                lineTo(width, size.height)
-                close()
-            }
+                path.lineTo(width, size.height)
+                path.close()
 
-        drawPath(path = path, color = Color(colors.cardWaveBackground))
-    }
+                drawPath(path = path, color = waveColor)
+            }
+        }
+    )
 }

@@ -67,6 +67,7 @@ import com.shub39.rush.shared.ui.detachedItemShape
 import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.errorStringRes
 import com.shub39.rush.shared.ui.leadingItemShape
+import com.shub39.rush.shared.ui.lyrics.component.CardColorPair
 import com.shub39.rush.shared.ui.lyrics.component.ErrorCard
 import com.shub39.rush.shared.ui.middleItemShape
 import com.shub39.rush.shared.ui.searchsheet.component.SearchResultCard
@@ -124,9 +125,9 @@ fun SearchSheet(
                         error = error,
                         debugMessage = null,
                         colors =
-                            Pair(
-                                MaterialTheme.colorScheme.onSurface,
-                                MaterialTheme.colorScheme.background,
+                            CardColorPair(
+                                content = MaterialTheme.colorScheme.onSurface,
+                                background = MaterialTheme.colorScheme.background,
                             ),
                     )
 
@@ -134,9 +135,11 @@ fun SearchSheet(
                 }
             }
 
-            itemsIndexed(items = state.savedResults, key = { _, it -> "Saved_${it.id}" }) {
-                index,
-                it ->
+            itemsIndexed(
+                items = state.savedResults,
+                key = { _, it -> "Saved_${it.id}" },
+                contentType = { _, _ -> "saved_result" },
+            ) { index, it ->
                 val shape =
                     when {
                         state.savedResults.size == 1 -> detachedItemShape()
@@ -161,7 +164,11 @@ fun SearchSheet(
             }
 
             if (!state.isSearching) {
-                itemsIndexed(items = state.remoteResults, key = { _, it -> it.id }) { index, it ->
+                itemsIndexed(
+                    items = state.remoteResults,
+                    key = { _, it -> it.id },
+                    contentType = { _, _ -> "remote_result" },
+                ) { index, it ->
                     val shape =
                         when {
                             state.remoteResults.size == 1 -> detachedItemShape()
