@@ -26,7 +26,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.koin.compiler)
-    //    alias(libs.plugins.skie)
 }
 
 val changelogDataPath = "com/shub39/rush/shared/logic/generated/ChangelogData.kt"
@@ -117,8 +116,14 @@ val generateChangelog =
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        freeCompilerArgs.add("-Xexpect-actual-classes")
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
+        )
+        optIn.addAll("ExperimentalStdlibApi")
     }
 
     android {
@@ -131,14 +136,6 @@ kotlin {
 
         androidResources { enable = true }
     }
-
-    //    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
-    //        iosTarget.binaries.framework {
-    //            baseName = "SharedLogic"
-    //            isStatic = true
-    //            export(projects.shared.core)
-    //        }
-    //    }
 
     jvm()
 

@@ -57,13 +57,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
-/**
- * Projects the app scoped [SessionController] (loaded song), [RushController] (rush mode) and the
- * persisted [LyricsPrefs] into the single state object the lyrics screen renders.
- *
- * The view model owns no cross screen state of its own: every value is either derived from those
- * sources or is genuinely local to this screen, so there is nothing to keep in sync.
- */
+/** Projects the session, rush mode and lyrics preferences for the lyrics screen. */
 @KoinViewModel
 class LyricsVM(
     private val sessionController: SessionController,
@@ -188,7 +182,6 @@ class LyricsVM(
 
     private fun searchCorrections(track: String, artist: String) {
         viewModelScope.launch {
-            // Reset the previous run so stale results/errors never survive a new search
             localUiState.update {
                 it.copy(
                     lrcCorrect =
@@ -244,10 +237,6 @@ class LyricsVM(
         )
     }
 
-    /**
-     * Romanization is derived from the loaded song plus the preference, instead of being written
-     * into a copy of the song by hand.
-     */
     private fun observeRomanization() {
         viewModelScope.launch(Dispatchers.Default) {
             combine(
@@ -287,7 +276,6 @@ class LyricsVM(
                 } ?: emptyMap(),
         )
 
-    // Observes playback position and speed
     private fun observePlayback() {
         viewModelScope.launch(Dispatchers.Default) {
             combine(MediaListener.songPositionFlow, MediaListener.playbackSpeedFlow, ::Pair)
@@ -311,7 +299,6 @@ class LyricsVM(
     }
 }
 
-/** Purely local to the lyrics screen; nothing else reads or writes it. */
 @Immutable
 private data class LocalLyricsUiState(
     val lrcCorrect: LrcCorrect = LrcCorrect(),

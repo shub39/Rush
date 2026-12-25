@@ -51,8 +51,6 @@ actual fun LyricsPage(
             enabled = microphonePermission.status.isGranted && !isCustomisationsOpened
         )
 
-    // The capture arrives at audio rate: park it in a stable holder written from a side effect so
-    // the page does not recompose per frame, and only the visualizer reads it.
     val waveData = remember { mutableStateOf<List<Byte>?>(null) }
     SideEffect(visualizerState) {
         waveData.value = (visualizerState as? VisualizerState.Ready)?.fft

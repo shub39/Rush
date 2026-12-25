@@ -52,10 +52,7 @@ private const val ROWS = 3
 /** Number of mesh patches along the horizontal axis. */
 private const val COLUMNS = 3
 
-/**
- * How far a vertex may drift, as a fraction of the drawing bounds. Kept below half of the grid
- * spacing (`1 / COLUMNS / 2`) so neighbouring vertices can never cross and invert a patch.
- */
+/** Maximum vertex drift as a fraction of the drawing bounds. */
 private const val WOBBLE = 0.12f
 
 /** Duration of one seamless animation loop. */
@@ -64,34 +61,12 @@ private const val LOOP_MILLIS = 60_000
 /** Phase used when the animation is disabled, so the frozen frame still looks composed. */
 private const val STATIC_PHASE = 0.17f
 
-/**
- * Resolution divisor for the mesh.
- *
- * `MeshGradientPainter` subdivides per patch by pixel size (roughly one vertex every 8px, capped at
- * 64 per axis per patch) and computes every vertex on the UI thread. A full screen 3x3 mesh is ~26k
- * vertices per frame, which drops a mid-range device to ~12fps. A soft gradient survives upscaling,
- * so the mesh is rendered into a smaller layer and scaled back up.
- */
+/** Resolution divisor for the mesh. */
 private const val DOWNSCALE = 4
 
 private const val TAU = 6.2831855f
 
-/**
- * A Composable that displays an animated mesh gradient, with vertices drifting and colours flowing
- * across the mesh.
- *
- * This is backed by [MeshGradientPainter], which is hardware accelerated from API 29 and is
- * available on every Compose Multiplatform target.
- *
- * The animation lives entirely in the draw phase: the [MeshGradientPainter] configuration block
- * reads the animated phase, so each frame only invalidates drawing and never triggers
- * recomposition.
- *
- * @param modifier The [Modifier] to be applied to this Composable.
- * @param colors The list of [Color]s sampled across the mesh. Any number of colours is supported.
- * @param animated Whether the mesh should animate. Pass `false` for deterministic output, such as a
- *   card that is recorded into a `GraphicsLayer` and exported as an image.
- */
+/** Animated mesh gradient background. */
 @Composable
 fun HypnoticVisualizer(
     modifier: Modifier = Modifier,
@@ -105,8 +80,6 @@ fun HypnoticVisualizer(
     val painter =
         remember(colors, phase) {
             MeshGradientPainter(rows = ROWS, columns = COLUMNS, hasBicubicColor = true) {
-                // Read here (during draw) rather than in composition, so animating costs no
-                // recomposition.
                 val time = phase?.value ?: STATIC_PHASE
 
                 for (row in 0..ROWS) {
@@ -114,27 +87,17 @@ fun HypnoticVisualizer(
                         val fx = column / COLUMNS.toFloat()
                         val fy = row / ROWS.toFloat()
 
-                        // Frequencies are integer harmonics of the loop, so the sinusoids line up
-                        // exactly at the wrap and the motion never visibly jumps. One cycle per
-                        // loop keeps each frame's delta small enough to read as smooth even when
-                        // the device only manages ~15fps.
                         val driftX = sin((time + fy * 1.5f + fx * 0.5f) * TAU) * WOBBLE
                         val driftY = sin((time + fx * 1.7f - fy * 0.4f) * TAU) * WOBBLE
 
                         setVertex(
                             row = row,
                             column = column,
-                            // Vertices on an edge slide along it and corners stay pinned, so the
-                            // mesh always covers the full bounds.
                             position =
                                 Offset(
                                     x = if (column == 0 || column == COLUMNS) fx else fx + driftX,
                                     y = if (row == 0 || row == ROWS) fy else fy + driftY,
                                 ),
-                            // `wave` instead of `% 1f`: the modulo wrapped the last colour back
-                            // to the first, snapping every vertex to a different colour twice per
-                            // loop. A cosine is also C1 continuous, so no vertex's colour velocity
-                            // reverses abruptly, which is what reads as a blob popping mid-mesh.
                             color = colors.sampleColor(wave(fy * 0.55f + fx * 0.45f + time)),
                         )
                     }
@@ -142,8 +105,6 @@ fun HypnoticVisualizer(
             }
         }
 
-    // A layout node rather than BoxWithConstraints: the mesh only needs its own size to render into
-    // a downscaled layer, which does not warrant a subcomposition on every pass.
     Box(
         modifier =
             modifier.layout { measurable, constraints ->
@@ -179,12 +140,7 @@ fun HypnoticVisualizer(
     }
 }
 
-/**
- * Drives the mesh phase from `0f` to `1f` forever, or returns `null` when [animated] is `false`.
- *
- * Returning `null` means no infinite transition is created at all, so a frozen visualizer does not
- * keep scheduling frames.
- */
+/** Infinite mesh phase, or null when not animated. */
 @Composable
 private fun rememberAnimatedPhase(animated: Boolean): State<Float>? {
     if (!animated) return null
@@ -202,13 +158,7 @@ private fun rememberAnimatedPhase(animated: Boolean): State<Float>? {
         )
 }
 
-/**
- * Maps [t] onto `0f..1f` as a smooth cosine wave with a continuous first derivative.
- *
- * A triangle wave is continuous in value but not in velocity: each vertex's colour reverses
- * direction instantly at the apex, producing staggered pops across the mesh. A cosine is C1
- * continuous, so the colour flow stays liquid.
- */
+/** Maps [t] onto 0f..1f as a smooth cosine wave. */
 private fun wave(t: Float): Float = (1f - cos(t * TAU)) / 2f
 
 /** Samples this list of colours at [t] in `0f..1f`, interpolating between adjacent entries. */

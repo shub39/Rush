@@ -106,14 +106,7 @@ fun updateSelectedLines(
     }
 }
 
-/**
- * Index of the last line that has already started at [playbackPosition], or 0 before the first one.
- *
- * One pass, not the two this used to make. It stays a linear scan on purpose: [parseLyrics] keeps
- * the file order and an LRC file is not guaranteed to be chronological, so a binary search would
- * return an arbitrary index for an out-of-order file. A few hundred lines scanned ten times a
- * second is not measurable, the caching around it was the cost.
- */
+/** Index of the last line that has started at [playbackPosition]. */
 fun getCurrentLyricIndex(playbackPosition: Long, lyrics: List<Lyric>): Int =
     lyrics.indexOfLast { it.time <= playbackPosition }.coerceAtLeast(0)
 
@@ -233,15 +226,11 @@ fun BoxScope.ApplyLyricsBackground(
     background: LyricsBackground,
     artUrl: String?,
     cardBackground: Color,
-    // A State, not a value: the fft frames arrive at capture rate and only the visualizer that
-    // reads it should be invalidated, never this composable or the page that hosts it.
     waveData: State<List<Byte>?>,
     waveColors: WaveColors,
     hypnoticColor1: Color,
     hypnoticColor2: Color,
 ) {
-    // Read once in this scope: only this composable, and with it the chosen visualizer, is
-    // invalidated when the capture arrives.
     val wave = waveData.value
 
     when (background) {
@@ -271,8 +260,6 @@ fun BoxScope.ApplyLyricsBackground(
         }
 
         HYPNOTIC -> {
-            // Six colours plus six blends. Hoisted so the list is only rebuilt when the extracted
-            // colours actually change.
             val colors =
                 remember(hypnoticColor1, hypnoticColor2) {
                     generateGradientColors(hypnoticColor1, hypnoticColor2)

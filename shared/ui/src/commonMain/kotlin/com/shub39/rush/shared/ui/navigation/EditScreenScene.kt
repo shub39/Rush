@@ -30,16 +30,9 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
 import com.shub39.rush.shared.ui.PaneWindowSizeClass
-import com.shub39.rush.shared.ui.WindowSize
 import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 
-/**
- * A [Scene] that displays two screens.
- * - When [isExpanded] is true (width is [WindowSize.MEDIUM] or [WindowSize.EXPANDED]), the panes
- *   are placed side by side (60/40 split).
- * - When [isExpanded] is false ([WindowSize.COMPACT] width), they are stacked as a split screen
- *   from the bottom (60/40 vertical split).
- */
+/** Displays main and edit entries side by side or stacked. */
 data class EditScreenScene<T : Any>(
     override val key: Any,
     override val previousEntries: List<NavEntry<T>>,
@@ -64,16 +57,10 @@ data class EditScreenScene<T : Any>(
     }
 
     companion object {
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * list pane of an [EditScreenScene].
-         */
+        /** Marks an entry as the edit pane. */
         fun editPane() = metadata { put(EditKey, true) }
 
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * detail pane of an [EditScreenScene].
-         */
+        /** Marks an entry as the main pane. */
         fun mainPane() = metadata { put(MainKey, true) }
     }
 
@@ -82,28 +69,21 @@ data class EditScreenScene<T : Any>(
     object MainKey : NavMetadataKey<Boolean>
 }
 
-/**
- * A [SceneStrategy] that returns an [EditScreenScene] if both list and detail entries are present.
- */
+/** Returns an [EditScreenScene] when both main and edit entries are present. */
 class EditScreenSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : SceneStrategy<T> {
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
-        // Find the top-most entry that declares itself as an edit pane.
         val editEntry =
             entries.lastOrNull()?.takeIf { it.metadata.contains(EditScreenScene.EditKey) }
                 ?: return null
 
-        // Find the last entry that declares itself as a main pane.
         val mainEntry =
             entries.findLast { it.metadata.contains(EditScreenScene.MainKey) } ?: return null
 
-        // The scene key must uniquely represent the state of the scene.
         val sceneKey = Pair(editEntry.contentKey, mainEntry.contentKey)
 
         return EditScreenScene(
             key = sceneKey,
-            // Where we go back to is a UX decision. In this case, we only remove the top
-            // entry from the back stack, following the pattern of TwoPaneSceneStrategy.
             previousEntries = entries.dropLast(1),
             mainEntry = mainEntry,
             editEntry = editEntry,

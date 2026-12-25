@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.map
 class LyricsPagePreferencesImpl(private val dataStore: DataStore<Preferences>) :
     LyricsPagePreferences {
 
-    companion object {
+    companion {
         private val cardBackground = intPreferencesKey("card_background")
         private val cardContent = intPreferencesKey("card_content")
         private val lyricsColor = stringPreferencesKey("lyrics_color")

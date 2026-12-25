@@ -50,7 +50,6 @@ fun DotLoadingProgress(
                     Modifier.size(8.dp)
                         .graphicsLayer {
                             val currentProgress = progress().coerceIn(0f, 1f)
-                            // Calculate per-dot progress based on the master progress
                             val dotProgress =
                                 ((currentProgress - (index * 0.15f)) * 1.4f).coerceIn(0f, 1f)
 

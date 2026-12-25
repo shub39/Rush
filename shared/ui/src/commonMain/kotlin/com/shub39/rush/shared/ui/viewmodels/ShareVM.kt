@@ -44,10 +44,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
-/**
- * Owns the share card customisations only. The song and the selected lines are projected from
- * [SessionController] instead of being copied in when the share sheet opens.
- */
+/** Owns the share card customisations. */
 @KoinViewModel
 class ShareVM(
     private val sessionController: SessionController,

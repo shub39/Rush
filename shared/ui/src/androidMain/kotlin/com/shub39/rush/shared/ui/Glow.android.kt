@@ -43,13 +43,7 @@ private fun AndroidPaint.applyShadowLayer(
     }
 }
 
-/**
- * Creates a "glowing" background of specified [shape] and [color].
- *
- * The [Path] and [Paint] are built once per size change by [drawWithCache], and the animated
- * [radius], [xShifting] and [yShifting] are only read while drawing, so an animated glow never
- * recomposes its caller and never allocates inside the draw loop.
- */
+/** Glowing background for the given shape and color. */
 actual fun Modifier.glowBackground(
     radius: () -> Dp,
     shape: Shape,

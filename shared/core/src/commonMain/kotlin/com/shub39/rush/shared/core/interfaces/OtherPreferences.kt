@@ -56,8 +56,4 @@ interface OtherPreferences {
     fun getRushModeFlow(): Flow<Boolean>
 
     suspend fun updateRushMode(enabled: Boolean)
-
-    fun getProgressiveBlurFlow(): Flow<Boolean>
-
-    suspend fun updateProgressiveBlur(pref: Boolean)
 }

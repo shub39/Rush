@@ -65,7 +65,7 @@ class BillingHandlerImpl : BillingHandler {
         return SubscriptionResult.NotSubscribed
     }
 
-    companion object {
+    companion {
         private const val ENTITLEMENT_PRO = "pro"
     }
 }

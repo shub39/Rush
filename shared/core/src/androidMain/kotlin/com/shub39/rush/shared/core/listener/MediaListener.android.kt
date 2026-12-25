@@ -154,9 +154,7 @@ actual object MediaListener {
     }
 
     private fun isActive(playbackState: PlaybackState?): Boolean {
-        if (playbackState == null) return false
-
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        return playbackState != null && if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             playbackState.isActive
         } else {
             when (playbackState.state) {

@@ -23,8 +23,8 @@ plugins {
 }
 
 val appName = "Rush"
-val appVersionName = "7.5.6"
-val appVersionCode = 7560
+val appVersionName = "7.5.7"
+val appVersionCode = 7570
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
@@ -118,11 +118,14 @@ android {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-        optIn.add(
-            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi"
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
         )
+        optIn.addAll("ExperimentalStdlibApi")
     }
 }
 

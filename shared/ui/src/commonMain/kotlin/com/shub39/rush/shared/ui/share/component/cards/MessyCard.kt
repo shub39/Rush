@@ -94,8 +94,6 @@ fun MessyCard(
     val firstLine = sortedLines.values.firstOrNull() ?: "Woah..."
     val words =
         remember(seed, firstLine) {
-            // Seeded, so the same song and seed always produce the same card: the refresh button
-            // reshuffles deterministically and rendered cards are reproducible.
             val random = Random(seed)
             firstLine
                 .split(Regex("\\s+"))

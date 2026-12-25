@@ -68,16 +68,10 @@ data class ListDetailScene<T : Any>(
     }
 
     companion object {
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * list pane of a [ListDetailScene].
-         */
+        /** Marks an entry as the list pane. */
         fun listPane() = metadata { put(ListKey, true) }
 
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * detail pane of a the [ListDetailScene].
-         */
+        /** Marks an entry as the detail pane. */
         fun detailPane() = metadata { put(DetailKey, true) }
     }
 
@@ -86,28 +80,14 @@ data class ListDetailScene<T : Any>(
     object DetailKey : NavMetadataKey<Boolean>
 }
 
-/**
- * This `CompositionLocal` can be used by a detail `NavEntry` to decide whether to display a back
- * button. Default is `true`. It is set to `false` for a detail `NavEntry` when being displayed in a
- * `ListDetailScene`.
- */
+/** Whether a detail entry should show a back button. */
 val LocalBackButtonVisibility = compositionLocalOf { true }
 
-/**
- * A [SceneStrategy] that returns a [ListDetailScene] if:
- * - the window width is expanded (900dp and up), i.e. a desktop-class window
- * - A `Detail` entry is the last item in the back stack
- * - A `List` entry is in the back stack
- *
- * Notably, when the detail entry changes the scene's key does not change. This allows the scene,
- * rather than the NavDisplay, to handle animations when the detail entry changes.
- */
+/** Shows list and detail entries side by side on expanded windows. */
 class ListDetailSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : SceneStrategy<T> {
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
 
-        // Only desktop-class expanded windows get two panes. Phones and tablets stay single pane in
-        // both orientations, regardless of how tall the window is.
         if (!windowSizeClass.isWidthExpanded()) return null
 
         val listEntry =
@@ -116,9 +96,6 @@ class ListDetailSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : S
         val detailEntry =
             entries.findLast { it.metadata.contains(ListDetailScene.DetailKey) } ?: return null
 
-        // We use the list's contentKey to uniquely identify the scene.
-        // This allows the detail panes to be animated in and out by the scene, rather than
-        // having NavDisplay animate the whole scene out when the selected detail item changes.
         val sceneKey = listEntry.contentKey
 
         return ListDetailScene(

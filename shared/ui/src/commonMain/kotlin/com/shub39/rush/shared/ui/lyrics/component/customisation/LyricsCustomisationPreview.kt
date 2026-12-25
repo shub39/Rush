@@ -106,8 +106,6 @@ fun LyricsCustomisationPreview(
         )
     }
 
-    // Tied to the frame clock instead of a fixed 16 ms wall-clock tick: it can never run faster
-    // than the display can draw, and it stops while the window is not rendering.
     LaunchedEffect(isShowingSynced) {
         if (!isShowingSynced) return@LaunchedEffect
         val start = withFrameMillis { it }
@@ -210,7 +208,6 @@ fun LyricsCustomisationPreview(
                                     remember(cardContent) { mutableStateOf(cardContent) }
 
                                 if (index == 1) {
-                                    // Syllable Line
                                     SyllableLine(
                                         textPrefs = state.textPrefs,
                                         blur = blur,
@@ -226,7 +223,6 @@ fun LyricsCustomisationPreview(
                                         romanizedText = null,
                                     )
                                 } else {
-                                    // Regular Line Synced
                                     val progress =
                                         remember(currentTime) {
                                             val nextTime =

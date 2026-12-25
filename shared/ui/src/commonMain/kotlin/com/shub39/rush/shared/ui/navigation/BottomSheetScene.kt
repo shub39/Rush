@@ -17,7 +17,6 @@
 package com.shub39.rush.shared.ui.navigation
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,7 +35,7 @@ import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.WindowSize.Companion.isHeightCompact
 import com.shub39.rush.shared.ui.component.RushBottomSheet
 
-/** An [OverlayScene] that renders an [entry] within a [ModalBottomSheet]. */
+/** Renders an entry in a modal bottom sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 internal data class BottomSheetScene<T : Any>(
     override val key: T,
@@ -57,9 +56,6 @@ internal data class BottomSheetScene<T : Any>(
             padding = 0.dp,
             onDismissRequest = onBack,
             properties = modalBottomSheetProperties,
-            // A short window (a landscape phone with the keyboard up) has no vertical space to
-            // spare
-            // for the handle.
             showDragHandle = !windowSizeClass.isHeightCompact(),
         ) {
             CompositionLocalProvider(LocalLifecycleOwner provides lifeCycleOwner) {
@@ -69,12 +65,7 @@ internal data class BottomSheetScene<T : Any>(
     }
 }
 
-/**
- * A [SceneStrategy] that displays entries that have added [bottomSheet] to their
- * [NavEntry.metadata] within a [ModalBottomSheet] instance.
- *
- * This strategy should always be added before any non-overlay scene strategies.
- */
+/** Displays entries marked with [bottomSheet] in a modal bottom sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
 
@@ -95,13 +86,7 @@ class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
     }
 
     companion object {
-        /**
-         * Function to be called on the [NavEntry.metadata] to mark this entry as something that
-         * should be displayed within a [ModalBottomSheet].
-         *
-         * @param modalBottomSheetProperties properties that should be passed to the containing
-         *   [ModalBottomSheet].
-         */
+        /** Marks an entry to be shown in a modal bottom sheet. */
         fun bottomSheet(
             modalBottomSheetProperties: ModalBottomSheetProperties = ModalBottomSheetProperties()
         ) = metadata { put(BottomSheetKey, modalBottomSheetProperties) }

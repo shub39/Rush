@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -59,7 +60,6 @@ import com.shub39.rush.shared.ui.ContentMaxWidth
 import com.shub39.rush.shared.ui.component.ColorPickerDialog
 import com.shub39.rush.shared.ui.component.ExpressiveSwitch
 import com.shub39.rush.shared.ui.component.ExpressiveTopBar
-import com.shub39.rush.shared.ui.component.LazierColumn
 import com.shub39.rush.shared.ui.component.ListSelect
 import com.shub39.rush.shared.ui.component.PageFill
 import com.shub39.rush.shared.ui.detachedItemShape
@@ -67,7 +67,7 @@ import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.leadingItemShape
 import com.shub39.rush.shared.ui.listItemColors
 import com.shub39.rush.shared.ui.middleItemShape
-import com.shub39.rush.shared.ui.progressiveBlurPossible
+import com.shub39.rush.shared.ui.pageContentPadding
 import com.shub39.rush.shared.ui.setting.MaterialYouToggle
 import com.shub39.rush.shared.ui.setting.PaletteStylePicker
 import com.shub39.rush.shared.ui.setting.SettingsPageAction
@@ -115,13 +115,15 @@ fun LookAndFeelPage(
             modifier = Modifier.widthIn(max = ContentMaxWidth),
             containerColor = MaterialTheme.colorScheme.surface,
         ) { padding ->
-            LazierColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = pageContentPadding(padding),
+            ) {
                 item {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         modifier = Modifier.animateContentSize(),
                     ) {
-                        // appTheme picker
                         Column(modifier = Modifier.clip(leadingItemShape())) {
                             ListItem(
                                 leadingContent = {
@@ -174,29 +176,6 @@ fun LookAndFeelPage(
                             }
                         }
 
-                        // progressive blur toggle, only where the platform can draw it
-                        if (progressiveBlurPossible()) {
-                            ListItem(
-                                content = {
-                                    Text(text = stringResource(Res.string.progressive_blur))
-                                },
-                                supportingContent = {
-                                    Text(text = stringResource(Res.string.progressive_blur_desc))
-                                },
-                                trailingContent = {
-                                    ExpressiveSwitch(
-                                        checked = state.theme.isProgressiveBlurEnabled,
-                                        onCheckedChange = {
-                                            onAction(SettingsPageAction.OnProgressiveBlurChange(it))
-                                        },
-                                    )
-                                },
-                                colors = listItemColors(),
-                                modifier = Modifier.clip(middleItemShape()),
-                            )
-                        }
-
-                        // material theme
                         MaterialYouToggle(
                             checked = state.theme.materialTheme,
                             onCheckedChange = {
@@ -227,7 +206,6 @@ fun LookAndFeelPage(
                             }
                         }
 
-                        // font picker
                         Column(
                             modifier =
                                 Modifier.clip(
@@ -281,7 +259,6 @@ fun LookAndFeelPage(
                         }
 
                         if (!state.theme.materialTheme) {
-                            // amoled switch
                             ListItem(
                                 content = { Text(text = stringResource(Res.string.amoled)) },
                                 supportingContent = {
@@ -300,7 +277,6 @@ fun LookAndFeelPage(
                                 modifier = Modifier.clip(middleItemShape()),
                             )
 
-                            // seed color picker
                             ListItem(
                                 content = { Text(text = stringResource(Res.string.seed_color)) },
                                 supportingContent = {
@@ -327,7 +303,6 @@ fun LookAndFeelPage(
                                 modifier = Modifier.clip(middleItemShape()),
                             )
 
-                            // palette style picker
                             PaletteStylePicker(
                                 theme = state.theme,
                                 onChange = { onAction(SettingsPageAction.OnPaletteChange(it)) },

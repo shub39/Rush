@@ -85,8 +85,6 @@ fun LineSyncedLyrics(
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
     val syncedLyrics = song.syncedLyrics ?: return
 
-    // O(log n) and cheap: caching it in a `remember` keyed on the position would re-create the slot
-    // entry ten times a second and never hit anyway.
     val currentPlayingIndex = getCurrentLyricIndex(position(), syncedLyrics).coerceAtLeast(0)
 
     val romanizedSynced =
@@ -96,7 +94,6 @@ fun LineSyncedLyrics(
 
     BaseSyncedLyrics(
         state = state,
-        position = position,
         speed = speed,
         lazyListState = lazyListState,
         items = syncedLyrics,
@@ -104,7 +101,6 @@ fun LineSyncedLyrics(
         itemKey = { index, lyric -> "${index}_${lyric.time}" },
         modifier = modifier,
     ) { index, lyric, blur ->
-        // Read once per item composition, not per animation frame.
         val currentTime = position()
         val isCurrent = index == currentPlayingIndex
         val nextTime = getNextLyricTime(index, syncedLyrics)
@@ -168,13 +164,6 @@ fun LineSyncedLyrics(
     }
 }
 
-/**
- * A single line of line-synced lyrics.
- *
- * Every animated value arrives as a [State] and is read where it is consumed: [scale] and
- * [animatedProgress] are only read in the draw phase, so a running line animation no longer
- * recomposes this composable on every frame.
- */
 @Composable
 fun SyncedLyric(
     textPrefs: TextPrefs,
@@ -217,8 +206,6 @@ fun SyncedLyric(
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 ) {
                     Box {
-                        // The glow layer animates at line boundaries only, so reading it here is
-                        // cheaper than an extra offscreen layer.
                         val glowRadius = glowAlpha.value
                         val color = textColor.value
 
@@ -248,7 +235,6 @@ fun SyncedLyric(
                         )
                     }
 
-                    // Romanized text below
                     if (!romanizedText.isNullOrBlank()) {
                         Text(
                             text = romanizedText,

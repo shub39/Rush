@@ -46,17 +46,9 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
-/**
- * The scrolling list shared by every synced-lyrics flavour.
- *
- * [position] is a provider rather than a value: the playback position changes ten times a second
- * and reading it here would recompose the whole list container on every tick. Only the item that
- * reads it, and the leaves that read the animated states, are invalidated.
- */
 @Composable
 fun <T> BaseSyncedLyrics(
     state: LyricsPageState,
-    position: () -> Long,
     speed: Float,
     lazyListState: LazyListState,
     items: List<T>,
@@ -71,28 +63,20 @@ fun <T> BaseSyncedLyrics(
 
     val density = LocalDensity.current
 
-    // Only read from the scroll coroutine below: writing it from layout must never invalidate
-    // composition, and it must never be an effect key or the scroll animation restarts on every
-    // measurement.
     val itemHeights = remember { mutableStateMapOf<Int, Int>() }
 
-    // A division, not worth a slot table entry.
     val lineSpacing = with(density) { state.textPrefs.lineHeight.sp.toDp() / 2 }
 
-    // updater for synced lyrics
     LaunchedEffect(currentPlayingIndex, pauseAutoScroll, isUserScrolling, speed) {
         if (currentPlayingIndex < 0 || pauseAutoScroll || isUserScrolling || speed == 0f) {
             return@LaunchedEffect
         }
 
-        // Cheap, computed once per line change, and from the layout info the list already keeps.
         val layoutInfo = lazyListState.layoutInfo
         val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
         val itemHeight =
             layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentPlayingIndex }?.size
                 ?: itemHeights[currentPlayingIndex]
-                // Off-screen lines have never been measured. Lyric lines are close enough in
-                // height that any visible one is a better estimate than zero.
                 ?: layoutInfo.visibleItemsInfo.firstOrNull()?.size
                 ?: 0
         val centerOffset = (viewportHeight / 3) - (itemHeight / 2)
@@ -108,7 +92,6 @@ fun <T> BaseSyncedLyrics(
         }
     }
 
-    // scroll interaction
     LaunchedEffect(isUserScrolling) {
         if (!isUserScrolling) {
             delay(3000.milliseconds)
@@ -151,10 +134,5 @@ private fun BaseSyncedItemWrapper(
     onHeightMeasured: (Int) -> Unit,
     content: @Composable (BoxScope.() -> Unit),
 ) {
-    Box(
-        // onSizeChanged only fires when the size changes, unlike onGloballyPositioned which fires
-        // on every scroll frame.
-        modifier = Modifier.onSizeChanged { onHeightMeasured(it.height) },
-        content = content,
-    )
+    Box(modifier = Modifier.onSizeChanged { onHeightMeasured(it.height) }, content = content)
 }

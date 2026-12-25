@@ -62,11 +62,6 @@ fun RushBottomSheet(
         properties = properties,
         sheetState = sheetState,
     ) {
-        // No animateContentSize here: it re-measures the content against an interpolated height,
-        // which
-        // squeezes fixed height children (like a text field) and makes the sheet pace up and down
-        // while
-        // the content changes.
         Column(
             modifier = Modifier.padding(padding).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,

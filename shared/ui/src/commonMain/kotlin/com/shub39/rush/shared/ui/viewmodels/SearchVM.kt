@@ -35,10 +35,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
-/**
- * The search sheet: query in, results out. It no longer knows anything about rush mode, playback or
- * loading lyrics — picking a result delegates to [SessionController].
- */
+/** Search sheet state; picking a result delegates to [SessionController]. */
 @KoinViewModel
 class SearchVM(
     private val sessionController: SessionController,
@@ -47,7 +44,6 @@ class SearchVM(
     private val _state = MutableStateFlow(SearchSheetState())
     val state = _state
 
-    /** The source of truth for what to search for; never read back from the UI state. */
     private val query = MutableStateFlow("")
 
     init {
@@ -77,7 +73,6 @@ class SearchVM(
     }
 
     private suspend fun search(searchQuery: String) {
-        // Blank and too-short queries look the same to the user: nothing to show, nothing pending
         if (searchQuery.isBlank() || searchQuery.length < MIN_QUERY_LENGTH) {
             _state.update {
                 it.copy(

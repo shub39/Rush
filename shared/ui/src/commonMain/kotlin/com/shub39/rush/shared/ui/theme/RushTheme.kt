@@ -19,13 +19,5 @@ package com.shub39.rush.shared.ui.theme
 import androidx.compose.runtime.Composable
 import com.shub39.rush.shared.core.dataclasses.Theme
 
-/**
- * A Composable function that applies a dynamic Material You theme to its content.
- *
- * @param theme The [Theme] data class containing all the user's selected theming options, such as
- *   the seed color, light/dark mode preference, color style, and font.
- * @param content The Composable content to which this theme will be applied.
- *
- * Thanks to nsh07!
- */
+/** Applies the Rush theme. */
 @Composable expect fun RushTheme(theme: Theme, content: @Composable () -> Unit)

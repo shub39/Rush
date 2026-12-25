@@ -72,8 +72,8 @@ class ExportImpl(private val songRepo: SongRepository) : ExportRepo {
             }
         }
 
-    private companion object {
+    companion {
         /** Small enough to stay negligible on the heap, large enough to keep the cursor cheap. */
-        const val PAGE_SIZE = 32
+        private const val PAGE_SIZE = 32
     }
 }

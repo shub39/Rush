@@ -171,8 +171,6 @@ fun SharePageContent(
                 modifier = Modifier.fillMaxSize().zoomable(zoomState),
                 contentAlignment = Alignment.Center,
             ) {
-                // Without fullscreen the card is the frame and fills the available space. With
-                // fullscreen the card sits inside the fixed 9:16 canvas that gets exported.
                 ScaledToFit(allowUpscale = !state.fullScreen) {
                     CardFrame(
                         fullScreen = state.fullScreen,
@@ -285,11 +283,7 @@ fun SharePageContent(
     }
 }
 
-/**
- * Lays [content] out at its natural size and then scales it, up or down, so that it fits the
- * incoming constraints while preserving its aspect ratio. The scale is applied at placement time,
- * so it costs a single measure pass and never affects what gets recorded into a graphics layer.
- */
+/** Scales content to fit incoming constraints while preserving aspect ratio. */
 @Composable
 private fun ScaledToFit(
     allowUpscale: Boolean,
@@ -328,10 +322,7 @@ private fun ScaledToFit(
     }
 }
 
-/**
- * The exported 9:16 canvas, only used when the user enables fullscreen share. When it is off the
- * card is drawn on its own so it can be scaled up to fill the available space.
- */
+/** 9:16 canvas used for fullscreen share. */
 @Composable
 private fun CardFrame(
     fullScreen: Boolean,

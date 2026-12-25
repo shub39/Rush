@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.5.7
+- Updated Translations
+- Removed Progressive Blur. It will be readded when it is stable to use
+
 ## 7.5.6
 - Updated translations
 - Performance and Stability fixes

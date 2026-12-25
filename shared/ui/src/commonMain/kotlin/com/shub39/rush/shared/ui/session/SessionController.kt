@@ -38,13 +38,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.annotation.Single
 
-/**
- * The single owner of the song the app is currently showing.
- *
- * Every screen (lyrics, saved, share) reads [state] instead of keeping its own copy, so there is
- * exactly one place that decides what "the loaded song" means. Runs on an application scoped
- * coroutine scope so a load survives navigation.
- */
 @Single
 class SessionController(
     private val repo: SongRepository,
@@ -57,11 +50,7 @@ class SessionController(
     private val loadMutex = Mutex()
     private var requestId = 0L
 
-    /**
-     * Loads a song that already lives in the local database, without touching the network.
-     *
-     * @return `true` when the song was loaded and is now in [state].
-     */
+    /** Returns true when the song was loaded. */
     suspend fun loadSaved(id: Long, autoSync: Boolean = false): Boolean =
         loadMutex.withLock {
             val request = beginLoad(loadingLabel = "", autoSync = autoSync)
@@ -78,11 +67,7 @@ class SessionController(
             true
         }
 
-    /**
-     * Fetches a search result from the network and stores it locally.
-     *
-     * @return `true` when the song was loaded and is now in [state].
-     */
+    /** Fetches and stores a search result. */
     suspend fun loadRemote(result: SearchResult, autoSync: Boolean = false): Boolean =
         loadMutex.withLock {
             val request = beginLoad("${result.title} - ${result.artist}", autoSync)

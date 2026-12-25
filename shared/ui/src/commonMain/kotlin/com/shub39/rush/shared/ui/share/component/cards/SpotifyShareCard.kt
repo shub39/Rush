@@ -102,7 +102,6 @@ fun SpotifyShareCard(
 
             Spacer(modifier = Modifier.padding(pxToDp(32)))
 
-            // Static, bounded and never scrolled: a plain Column with one remembered list.
             val lines = remember(sortedLines) { sortedLines.entries.toList() }
             Column(verticalArrangement = Arrangement.spacedBy(pxToDp(16))) {
                 lines.forEach { line ->

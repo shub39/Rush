@@ -121,6 +121,4 @@
     <string name="no_thanks">Nee, bedankt</string>
     <string name="notification_access_needed">Toegang tot meldingen vereist</string>
     <string name="notification_access_needed_info">Toegang tot meldingen is vereist, zodat Rushmodus automatisch het lied kan detecteren en de tekst kan synchroniseren.</string>
-    <string name="progressive_blur">Progressieve vervaging</string>
-    <string name="progressive_blur_desc">Inhoud achter de statusbalk vervagen.</string>
 </resources>

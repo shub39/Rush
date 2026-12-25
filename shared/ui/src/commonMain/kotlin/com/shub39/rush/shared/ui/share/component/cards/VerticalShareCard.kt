@@ -103,7 +103,6 @@ fun VerticalShareCard(
 
             Spacer(modifier = Modifier.padding(pxToDp(16)))
 
-            // Static, bounded and never scrolled: a plain Column with one remembered list.
             val lines = remember(sortedLines) { sortedLines.entries.toList() }
             Column(
                 modifier = Modifier.weight(1f),

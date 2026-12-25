@@ -31,8 +31,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.shub39.rush.shared.ui.PaneWindowSizeClass
 import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 
-// --- TwoPaneScene ---
-/** A custom [Scene] that displays two [NavEntry]s side-by-side in a 50/50 split. */
+/** Displays two entries side by side in a 50/50 split. */
 data class TwoPaneScene<T : Any>(
     override val key: Any,
     override val previousEntries: List<NavEntry<T>>,
@@ -48,33 +47,22 @@ data class TwoPaneScene<T : Any>(
     }
 
     companion object {
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in a
-         * two-pane layout.
-         */
+        /** Marks an entry as two-pane capable. */
         fun twoPane() = metadata { put(TwoPaneKey, true) }
     }
 
     object TwoPaneKey : NavMetadataKey<Boolean>
 }
 
-// --- TwoPaneSceneStrategy ---
-/**
- * A [SceneStrategy] that activates a [TwoPaneScene] if the window is wide enough and the top two
- * back stack entries declare support for two-pane display.
- */
+/** Activates a two-pane scene when two entries support it. */
 class TwoPaneSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : SceneStrategy<T> {
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
 
-        // Condition 1: Only return a Scene if the window is at least medium width (600dp), which is
-        // the narrowest window that can render two panes comfortably.
         if (windowSizeClass.isWidthCompact()) return null
 
         val lastTwoEntries = entries.takeLast(2)
 
-        // Condition 2: Only return a Scene if there are two entries, and both have declared
-        // they can be displayed in a two pane scene.
         return if (
             lastTwoEntries.size == 2 &&
                 lastTwoEntries.all { it.metadata.contains(TwoPaneScene.TwoPaneKey) }
@@ -82,17 +70,10 @@ class TwoPaneSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : Scen
             val firstEntry = lastTwoEntries.first()
             val secondEntry = lastTwoEntries.last()
 
-            // The scene key must uniquely represent the state of the scene.
-            // A Pair of the first and second entry keys ensures uniqueness.
             val sceneKey = Pair(firstEntry.contentKey, secondEntry.contentKey)
 
             TwoPaneScene(
                 key = sceneKey,
-                // Where we go back to is a UX decision. In this case, we only remove the top
-                // entry from the back stack, despite displaying two entries in this scene.
-                // This is because in this app we only ever add one entry to the
-                // back stack at a time. It would therefore be confusing to the user to add one
-                // when navigating forward, but remove two when navigating back.
                 previousEntries = entries.dropLast(1),
                 firstEntry = firstEntry,
                 secondEntry = secondEntry,

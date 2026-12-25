@@ -43,7 +43,7 @@ class RushRepository(
     private val geniusApi: GeniusApi,
     private val lrcLibApi: LrcLibApi,
 ) : SongRepository {
-    companion object {
+    companion {
         private const val TAG = "RushRepository"
     }
 

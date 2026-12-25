@@ -85,9 +85,6 @@ fun RushedShareCard(
         Column(
             modifier = Modifier.fillMaxWidth().padding(pxToDp(48)).align(Alignment.BottomStart)
         ) {
-            // A handful of lines rendered into a fixed box that never scrolls: a plain Column
-            // avoids the virtualisation, prefetch and item-animator machinery entirely. One
-            // remember also stops it re-allocating the list on every recomposition.
             val lines = remember(sortedLines) { sortedLines.values.toList() }
             Column(verticalArrangement = Arrangement.spacedBy(pxToDp(16))) {
                 lines.forEach { line ->

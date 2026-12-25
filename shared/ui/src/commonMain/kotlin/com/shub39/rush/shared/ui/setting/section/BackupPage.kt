@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -51,11 +52,11 @@ import com.shub39.rush.shared.core.backup.RestoreState
 import com.shub39.rush.shared.ui.ContentMaxWidth
 import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.component.ExpressiveTopBar
-import com.shub39.rush.shared.ui.component.LazierColumn
 import com.shub39.rush.shared.ui.component.PageFill
 import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.leadingItemShape
 import com.shub39.rush.shared.ui.listItemColors
+import com.shub39.rush.shared.ui.pageContentPadding
 import com.shub39.rush.shared.ui.setting.SettingsPageAction
 import com.shub39.rush.shared.ui.setting.SettingsPageState
 import com.shub39.rush.shared.ui.theme.flexFontEmphasis
@@ -68,7 +69,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
-// backup page
 @Composable
 fun BackupPage(
     state: SettingsPageState,
@@ -80,8 +80,6 @@ fun BackupPage(
         var restoreFile by remember { mutableStateOf<PlatformFile?>(null) }
         val fileSaverLauncher =
             rememberFileSaverLauncher(dialogSettings = FileKitDialogSettings()) { file ->
-                // The export is streamed into the file as the user picks it, so a library that
-                // does not fit on the heap can still be backed up.
                 if (file != null) {
                     onAction(SettingsPageAction.OnSaveExport(file))
                 }
@@ -134,8 +132,8 @@ private fun BackupPageContent(
             )
         },
     ) { paddingValues ->
-        LazierColumn(
-            contentPadding = paddingValues,
+        LazyColumn(
+            contentPadding = pageContentPadding(paddingValues),
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
