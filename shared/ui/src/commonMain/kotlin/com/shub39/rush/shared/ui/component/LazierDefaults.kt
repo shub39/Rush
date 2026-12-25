@@ -1,0 +1,138 @@
+/*
+ * Copyright (C) 2026  Shubham Gorai
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.shub39.rush.shared.ui.component
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.shub39.rush.shared.ui.LocalProgressiveBlurEnabled
+import com.shub39.rush.shared.ui.LocalWindowSizeClass
+import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
+import com.shub39.rush.shared.ui.progressiveBlurPossible
+
+/** Space reserved by the app chrome that is drawn on top of the page content. */
+object PageInsets {
+    /** Height of the floating toolbar that overlays the saved page on compact windows. */
+    val NavBarHeight: Dp = 88.dp
+
+    /** Standard gap between page content and the window edges. */
+    val Edge: Dp = 16.dp
+}
+
+/** Which edges of a lazily laid out page fade out behind the app chrome. */
+enum class LazierBlur {
+    /** No blur at all. */
+    None,
+
+    /** Fade out at the top edge, behind the top bar. */
+    Top,
+}
+
+/** Defaults shared by the lazily laid out pages of the app. */
+object LazierDefaults {
+    private val EdgeBlur: Dp = 24.dp
+
+    /**
+     * Depends only on [EdgeBlur], so it is built once instead of on every recomposition of the page
+     * that applies it.
+     */
+    private val TopEdgeBlurSpec: BlurRadiusSpec =
+        BlurRadiusSpec.verticalGradient(
+            listOf(BlurStop(0f, EdgeBlur), BlurStop(0.15f, 0.dp), BlurStop(1f, 0.dp))
+        )
+
+    /**
+     * Bottom space taken by the navigation bar that overlays the page, or zero when the navigation
+     * rail is used instead.
+     */
+    @Composable
+    fun navBarClearance(): Dp =
+        if (LocalWindowSizeClass.current.isWidthCompact()) PageInsets.NavBarHeight else 0.dp
+
+    @Composable
+    fun appBarClearance(): Dp = if (LocalWindowSizeClass.current.isWidthCompact()) 6.dp else 0.dp
+
+    /**
+     * Edge padding of a page plus clearance for the chrome that overlays the content, for example
+     * the floating toolbar of the saved page.
+     */
+    @Composable
+    fun pagePadding(): PaddingValues =
+        PaddingValues(
+            start = PageInsets.Edge,
+            end = PageInsets.Edge,
+            top = PageInsets.Edge + appBarClearance(),
+            bottom = PageInsets.Edge + navBarClearance(),
+        )
+
+    /**
+     * Adds [pagePadding] on top of the padding handed over by `Scaffold`. Use this for scroll
+     * containers that are not a [LazierColumn], for example the sidebar of the saved page.
+     */
+    @Composable
+    fun contentPaddingWith(scaffoldPadding: PaddingValues): PaddingValues {
+        val direction = LocalLayoutDirection.current
+        val page = pagePadding()
+
+        return PaddingValues(
+            start =
+                scaffoldPadding.calculateStartPadding(direction) +
+                    page.calculateStartPadding(direction),
+            end =
+                scaffoldPadding.calculateEndPadding(direction) +
+                    page.calculateEndPadding(direction),
+            top = scaffoldPadding.calculateTopPadding() + page.calculateTopPadding(),
+            bottom = scaffoldPadding.calculateBottomPadding() + page.calculateBottomPadding(),
+        )
+    }
+
+    /**
+     * Applies the progressive edge blur requested by [blur], if the platform supports it and the
+     * user has not turned it off in the Look and Feel settings.
+     */
+    @Composable
+    fun Modifier.lazierEdgeBlur(blur: LazierBlur): Modifier {
+        val spec = edgeBlurSpec(blur) ?: return this
+
+        return this.blur(blurRadiusSpec = spec)
+    }
+
+    /**
+     * Progressive blur that fades the scrolling content out at the requested edges. Returns null
+     * when no blur is requested, when the platform cannot render progressive blur, or when the user
+     * disabled it through [LocalProgressiveBlurEnabled].
+     */
+    @Composable
+    fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
+        if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
+        if (!LocalProgressiveBlurEnabled.current) return null
+
+        return when (edges) {
+            LazierBlur.Top -> TopEdgeBlurSpec
+
+            LazierBlur.None -> null
+        }
+    }
+}
