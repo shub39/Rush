@@ -26,7 +26,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.koin.compiler)
-    //    alias(libs.plugins.skie)
 }
 
 val changelogDataPath = "com/shub39/rush/shared/logic/generated/ChangelogData.kt"
@@ -131,14 +130,6 @@ kotlin {
 
         androidResources { enable = true }
     }
-
-    //    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
-    //        iosTarget.binaries.framework {
-    //            baseName = "SharedLogic"
-    //            isStatic = true
-    //            export(projects.shared.core)
-    //        }
-    //    }
 
     jvm()
 
