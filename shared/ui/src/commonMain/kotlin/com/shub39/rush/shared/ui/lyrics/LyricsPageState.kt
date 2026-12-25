@@ -31,14 +31,6 @@ import com.shub39.rush.shared.ui.rushmode.RushState
 import com.shub39.rush.shared.ui.session.SessionState
 import org.jetbrains.compose.resources.StringResource
 
-/**
- * Read only projection of the lyrics screen, assembled by `LyricsVM` from the flows it owns:
- * [SessionState] (the loaded song), [RushState] (rush mode) and [LyricsPrefs] (persisted
- * preferences).
- *
- * Nothing writes into this object, which is why the same values are never copied around between
- * view models any more.
- */
 @Stable
 @Immutable
 data class LyricsPageState(
@@ -52,7 +44,6 @@ data class LyricsPageState(
     val rushEnabled: Boolean
         get() = rush.enabled
 
-    /** Rush mode progress, translated to the chip that the page already knows how to render. */
     val searchState: SearchState
         get() =
             when (val phase = rush.phase) {

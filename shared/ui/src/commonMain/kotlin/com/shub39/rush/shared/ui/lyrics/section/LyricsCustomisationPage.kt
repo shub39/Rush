@@ -142,12 +142,8 @@ fun LyricsCustomisationsPageContent(
             )
         }
 
-        // In a split scene the lyrics are already visible in the sibling pane, so the preview is
-        // only
-        // rendered when this page has the whole window.
         val showPreview = !LocalInSplitPane.current
 
-        // Side by side on desktop-class windows and on mobile landscape (a short medium window).
         val showPreviewOnSide =
             showPreview &&
                 (windowSizeClass.isWidthExpanded() ||
@@ -318,9 +314,6 @@ fun LyricsCustomisationsPageContent(
                             PaddingValues(bottom = paddingValues.calculateBottomPadding() + 60.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        // Compact width pins the preview to the top, medium width with a tall
-                        // window
-                        // shows it as a regular item.
                         when {
                             !showPreview -> item { Spacer(modifier = Modifier.height(8.dp)) }
 
@@ -387,10 +380,7 @@ fun LyricsCustomisationsPageContent(
         }
     }
 
-/**
- * The plain/synced toggle row and the lyrics preview, shared by the compact (sticky) and medium
- * (regular item) single column layouts.
- */
+/** Toggle row and lyrics preview shared by the single column layouts. */
 @Composable
 private fun PreviewHeader(
     notificationAccess: Boolean,

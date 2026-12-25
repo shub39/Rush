@@ -30,16 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
-/**
- * A generic, customizable dialog composable used throughout the app.
- *
- * @param onDismissRequest Lambda to be invoked when the user attempts to dismiss the dialog,
- * @param modifier The [Modifier] to be applied to the dialog's root container.
- * @param padding The padding to be applied inside the card, around the content.
- * @param content A composable lambda block that defines the content of the dialog. The content is
- *   placed within a [ColumnScope], allowing for direct use of column-specific modifiers like
- *   `weight`.
- */
+/** App dialog. */
 @Composable
 fun RushDialog(
     onDismissRequest: () -> Unit,

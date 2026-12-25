@@ -24,17 +24,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
@@ -42,7 +40,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -55,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
@@ -69,12 +65,10 @@ import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.rush.shared.ui.component.Empty
 import com.shub39.rush.shared.ui.component.ExpressiveTopBar
 import com.shub39.rush.shared.ui.component.ExpressiveTopBarStyle
-import com.shub39.rush.shared.ui.component.LazierBlur
-import com.shub39.rush.shared.ui.component.LazierColumn
-import com.shub39.rush.shared.ui.component.LazierDefaults
 import com.shub39.rush.shared.ui.component.ListSelect
 import com.shub39.rush.shared.ui.component.PageFill
-import com.shub39.rush.shared.ui.component.RushDialog
+import com.shub39.rush.shared.ui.pageContentPadding
+import com.shub39.rush.shared.ui.saved.component.NotificationAccessDialog
 import com.shub39.rush.shared.ui.saved.component.RushModeToggle
 import com.shub39.rush.shared.ui.saved.component.SavedPageSidebar
 import com.shub39.rush.shared.ui.saved.component.SavedPageToolbar
@@ -86,11 +80,6 @@ import com.shub39.rush.shared.ui.toStringRes
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.Res
-import rush.shared.ui.generated.resources.grant_permission
-import rush.shared.ui.generated.resources.no_thanks
-import rush.shared.ui.generated.resources.notification_access_needed
-import rush.shared.ui.generated.resources.notification_access_needed_info
-import rush.shared.ui.generated.resources.notifications
 import rush.shared.ui.generated.resources.rush_branding
 import rush.shared.ui.generated.resources.saved
 import rush.shared.ui.generated.resources.settings
@@ -142,59 +131,16 @@ fun SavedPage(
         }
 
         if (showNotificationAccessDialog) {
-            RushDialog(
-                padding = 32.dp,
-                onDismissRequest = { showNotificationAccessDialog = false },
-            ) {
-                Column(
-                    modifier = Modifier.wrapContentSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.notifications),
-                        contentDescription = null,
-                    )
-
-                    Text(
-                        text = stringResource(Res.string.notification_access_needed),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-
-                    Text(
-                        text = stringResource(Res.string.notification_access_needed_info),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
-                    ) {
-                        Button(
-                            onClick = {
-                                showNotificationAccessDialog = false
-                                onAction(SavedPageAction.OnRequestMediaAccess)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(text = stringResource(Res.string.grant_permission))
-                        }
-                        TextButton(onClick = { showNotificationAccessDialog = false }) {
-                            Text(text = stringResource(Res.string.no_thanks))
-                        }
-                    }
-                }
-            }
+            NotificationAccessDialog(
+                onDismiss = { showNotificationAccessDialog = false },
+                onGrant = {
+                    showNotificationAccessDialog = false
+                    onAction(SavedPageAction.OnRequestMediaAccess)
+                },
+            )
         }
     }
 
-/**
- * Two pane layout for wide windows: the branding, categories and now playing card sit in a sidebar
- * on the left while the song list fills the rest of the page.
- */
 @Composable
 private fun WideSavedPage(
     state: SavedPageState,
@@ -223,8 +169,6 @@ private fun WideSavedPage(
                 SavedSongsPane(
                     state = state,
                     contentPadding = paddingValues,
-                    extraPadding = LazierDefaults.pagePadding(),
-                    blur = LazierBlur.None,
                     onAction = onAction,
                     onNavigateToLyrics = onNavigateToLyrics,
                     modifier = Modifier.fillMaxSize(),
@@ -250,7 +194,6 @@ private fun WideSavedPage(
     }
 }
 
-/** Single column layout used on compact (portrait) windows. */
 @Composable
 private fun CompactSavedPage(
     state: SavedPageState,
@@ -327,8 +270,6 @@ private fun CompactSavedPage(
             SavedSongsPane(
                 state = state,
                 contentPadding = paddingValues,
-                extraPadding = LazierDefaults.pagePadding(),
-                blur = LazierBlur.Top,
                 onAction = onAction,
                 onNavigateToLyrics = onNavigateToLyrics,
                 modifier = Modifier.fillMaxSize(),
@@ -362,10 +303,6 @@ private fun CompactSavedPage(
     }
 }
 
-/**
- * The song list, shared by both layouts. The bottom bar of the compact layout is driven by the
- * scroll state, so the current visibility is reported through [onShowBottomBarChange].
- */
 @Composable
 private fun SavedSongsPane(
     state: SavedPageState,
@@ -373,8 +310,6 @@ private fun SavedSongsPane(
     onAction: (SavedPageAction) -> Unit,
     onNavigateToLyrics: () -> Unit,
     modifier: Modifier = Modifier,
-    extraPadding: PaddingValues = LazierDefaults.pagePadding(),
-    blur: LazierBlur = LazierBlur.Top,
     onShowBottomBarChange: (Boolean) -> Unit = {},
 ) {
     if (state.songsAsc.isEmpty()) {
@@ -388,23 +323,18 @@ private fun SavedSongsPane(
                     TITLE_DESC -> state.songsDesc
                 }
             val listState = rememberLazyListState()
-            // ComputedState, not DerivedState: the value is a boolean behind a fast-changing
-            // scroll state, and there is nothing to cache.
             val showBottomBarListener by remember {
                 computedStateOf {
                     listState.firstVisibleItemIndex == 0 || listState.lastScrolledBackward
                 }
             }
 
-            // Nothing suspends and nothing needs cancelling, so no coroutine is needed.
             SideEffect(showBottomBarListener) { onShowBottomBarChange(showBottomBarListener) }
 
-            LazierColumn(
+            LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().animateContentSize(),
-                contentPadding = contentPadding,
-                extraPadding = extraPadding,
-                blur = blur,
+                contentPadding = pageContentPadding(contentPadding),
             ) {
                 items(items = songs, key = { it.id }, contentType = { "song_card" }) { song ->
                     SongCard(
@@ -434,7 +364,6 @@ private fun Preview() {
 @Preview(device = "spec:width=891dp,height=411dp")
 @Composable
 private fun LandscapePreview() {
-    // The wide layout needs a wide window size class, not the compact one previews default to.
     CompositionLocalProvider(
         LocalWindowSizeClass provides WindowSizeClass(minWidthDp = 891, minHeightDp = 411)
     ) {

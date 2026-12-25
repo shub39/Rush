@@ -133,18 +133,10 @@ class SettingsVM(
                 is SettingsPageAction.OnFontChange -> {
                     datastore.updateFonts(action.fonts)
                 }
-
-                is SettingsPageAction.OnProgressiveBlurChange -> {
-                    datastore.updateProgressiveBlur(action.pref)
-                }
             }
         }
     }
 
-    /**
-     * Streams the export straight into [file] instead of building the document in memory first, so
-     * a library much larger than the heap can still be backed up.
-     */
     private suspend fun writeExport(file: PlatformFile): Boolean =
         withContext(Dispatchers.IO) {
             try {
@@ -199,15 +191,6 @@ class SettingsVM(
                     .getMaterialYouFlow()
                     .onEach { pref ->
                         _state.update { it.copy(theme = it.theme.copy(materialTheme = pref)) }
-                    }
-                    .launchIn(this)
-
-                datastore
-                    .getProgressiveBlurFlow()
-                    .onEach { pref ->
-                        _state.update {
-                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                        }
                     }
                     .launchIn(this)
             }

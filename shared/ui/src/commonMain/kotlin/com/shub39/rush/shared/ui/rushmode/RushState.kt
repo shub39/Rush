@@ -21,10 +21,7 @@ import androidx.compose.runtime.Stable
 import com.shub39.rush.shared.core.dataclasses.SongMeta
 import org.jetbrains.compose.resources.StringResource
 
-/**
- * State of the automatic "rush mode" pipeline: follow whatever the media session is playing,
- * resolve it to a song and load its lyrics.
- */
+/** State of the rush mode pipeline. */
 @Stable
 @Immutable
 data class RushState(

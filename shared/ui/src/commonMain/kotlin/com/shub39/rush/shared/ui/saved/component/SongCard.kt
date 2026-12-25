@@ -44,10 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import rush.shared.ui.generated.resources.Res
 import rush.shared.ui.generated.resources.delete
 
-/**
- * The shared transition keys of one song, built once per song instead of being concatenated five
- * times per item on every recomposition of the saved list.
- */
+/** Shared transition keys for one song. */
 private class SongSharedKeys(title: String, artists: String) {
     val card = "song_card_${title}_$artists"
     val art = "song_art_${title}_$artists"
@@ -57,13 +54,9 @@ private class SongSharedKeys(title: String, artists: String) {
 
 @Composable
 fun SongCard(song: Song, onClick: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
-    // Keyed on the two fields the keys are made of: hashing the whole Song would compare its
-    // lyrics strings on every recomposition.
     val keys = remember(song.title, song.artists) { SongSharedKeys(song.title, song.artists) }
     val sharedTransitionScope = LocalSharedTransitionScope.current
 
-    // Shared transitions are only instantiated for items that reach the viewport, so the items the
-    // list pre-fetches during a fling never allocate a transition scope.
     var visible by remember { mutableStateOf(false) }
     val transitionsEnabled = visible && sharedTransitionScope != null
 

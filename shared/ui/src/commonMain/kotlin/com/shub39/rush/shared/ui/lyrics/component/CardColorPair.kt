@@ -19,10 +19,5 @@ package com.shub39.rush.shared.ui.lyrics.component
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/**
- * The content and container colours shared by the lyrics card and its overlays.
- *
- * A small immutable class rather than a [Pair]: a pair built at the call site allocates on every
- * recomposition, and `Pair` is not stable, so the cards that take it could not be skipped.
- */
+/** Content and container colours for the lyrics card and its overlays. */
 @Immutable data class CardColorPair(val content: Color, val background: Color)

@@ -30,18 +30,11 @@ import com.shub39.rush.shared.core.dataclasses.WaveColors
 import io.gitlab.bpavuk.viz.bassBucket
 import kotlin.math.absoluteValue
 
-/**
- * Gradient visualizer. Intended to be used as a background for currently playing music.
- *
- * @param waveData - A list of Byte values within a -128..127 range. Each value represents a
- *   separate wave point
- * @param modifier - usual modifier
- */
+/** Background visualizer for currently playing music. */
 @Composable
 actual fun GradientVisualizer(waveData: List<Byte>?, modifier: Modifier, colors: WaveColors) {
     if (waveData.isNullOrEmpty()) return
 
-    // One pass, and no second list just to read the maximum.
     val bassPeak =
         remember(waveData) { waveData.bassBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0 }
 
@@ -55,8 +48,6 @@ actual fun GradientVisualizer(waveData: List<Byte>?, modifier: Modifier, colors:
     val backgroundColor = remember(colors) { Color(colors.cardBackground) }
     val waveColor = remember(colors) { Color(colors.cardWaveBackground) }
 
-    // Only the two stop positions move with the bass; the colours were being rebuilt from their
-    // argb values on every frame, and the animated read now happens in the draw phase.
     Box(
         modifier.drawWithCache {
             onDrawBehind {

@@ -65,6 +65,14 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
+private fun AnimatedDestination(content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current,
+        content = content,
+    )
+}
+
+@Composable
 fun RushNavDisplay(
     modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
@@ -119,10 +127,7 @@ fun RushNavDisplay(
                             entry<Routes.Search>(
                                 metadata = BottomSheetSceneStrategy.bottomSheet()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SearchVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -133,11 +138,6 @@ fun RushNavDisplay(
                                             topLevelBackStack.removeLast()
                                             topLevelBackStack.addTopLevel(Routes.Lyrics.LyricsRoot)
                                         },
-                                        // Caps the sheet on tall windows. In compact height windows
-                                        // the
-                                        // keyboard is the real constraint, which the sheet content
-                                        // handles by keeping the field at the bottom and shrinking
-                                        // the list.
                                         modifier =
                                             Modifier.fillMaxWidth()
                                                 .heightIn(
@@ -151,14 +151,9 @@ fun RushNavDisplay(
                                 metadata =
                                     ListDetailScene.detailPane() + verticalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<LyricsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
-                                    // Kept as a State: the position changes ten times a second and
-                                    // unwrapping it here would recompose the whole lyrics scene.
                                     val playbackInfo =
                                         viewModel.playbackInfo.collectAsStateWithLifecycle()
 
@@ -189,10 +184,7 @@ fun RushNavDisplay(
                             entry<Routes.Share.ShareRoot>(
                                 metadata = EditScreenScene.mainPane() + verticalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<ShareVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -213,10 +205,7 @@ fun RushNavDisplay(
                                 metadata =
                                     EditScreenScene.editPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<ShareVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -235,10 +224,7 @@ fun RushNavDisplay(
                                 metadata =
                                     ListDetailScene.listPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<LyricsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -256,10 +242,7 @@ fun RushNavDisplay(
                             }
 
                             entry<Routes.Saved>(metadata = horizontalTransitionMetadata()) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SavedVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -305,10 +288,7 @@ fun RushNavDisplay(
                             }
 
                             entry<Routes.Paywall>(metadata = verticalTransitionMetadata()) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     DisposableEffect(Unit) {
                                         onDispose { globalVM.onAction(GlobalAction.OnRefreshSub) }
                                     }
@@ -322,10 +302,7 @@ fun RushNavDisplay(
                             entry<Routes.Settings.SettingsRoot>(
                                 metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SettingsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -368,10 +345,7 @@ fun RushNavDisplay(
                             entry<Routes.Settings.SettingsLookAndFeel>(
                                 metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SettingsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -390,10 +364,7 @@ fun RushNavDisplay(
                             entry<Routes.Settings.SettingsBackup>(
                                 metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SettingsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -408,10 +379,7 @@ fun RushNavDisplay(
                             entry<Routes.Settings.SettingsChangelog>(
                                 metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SettingsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -425,10 +393,7 @@ fun RushNavDisplay(
                             entry<Routes.Settings.SettingsAppInfo>(
                                 metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()
                             ) {
-                                CompositionLocalProvider(
-                                    LocalAnimatedVisibilityScope provides
-                                        LocalNavAnimatedContentScope.current
-                                ) {
+                                AnimatedDestination {
                                     val viewModel = koinViewModel<SettingsVM>()
                                     val state by viewModel.state.collectAsStateWithLifecycle()
 

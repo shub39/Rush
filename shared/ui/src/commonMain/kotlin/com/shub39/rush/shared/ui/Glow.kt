@@ -22,12 +22,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Creates a "glowing" background of specified [shape] and [color] only for android.
- *
- * [radius] is a provider so that callers animating it read the value in the draw phase: passing an
- * animated `Dp` directly would recompose the caller on every animation frame.
- */
+/** Glowing background for Android. */
 expect fun Modifier.glowBackground(
     radius: () -> Dp,
     shape: Shape,

@@ -48,14 +48,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.Single
 
-/**
- * Owns rush mode end to end.
- *
- * Lives on the application scope and is started once from the app entry point, so the pipeline
- * keeps running while the user navigates (it used to live inside the search sheet view model, which
- * is why rush mode never worked at startup). It is also the only consumer of [MediaAccessChecker],
- * making it the single source of truth for "do we have media access".
- */
+/** Owns rush mode end to end. */
 @Single
 class RushController(
     private val repo: SongRepository,

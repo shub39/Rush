@@ -26,12 +26,6 @@ import org.jetbrains.compose.resources.StringResource
 /** Failure while loading or correcting a song, already resolved to a user facing message. */
 @Stable @Immutable data class SessionError(val code: StringResource, val debug: String? = null)
 
-/**
- * The song currently loaded into the app, independent of which screen is showing it.
- *
- * Owned exclusively by [SessionController]; every screen reads it and dispatches actions, nobody
- * copies values into it.
- */
 @Stable
 @Immutable
 data class SessionState(

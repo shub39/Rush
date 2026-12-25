@@ -47,17 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.Res
 import rush.shared.ui.generated.resources.done
 
-/**
- * A composable dialog that allows the user to select a color. to provide a rich color selection
- * experience, including an HSV color picker, a brightness slider, and an alpha tile.
- *
- * @param initialColor The color that is initially selected in the picker.
- * @param onSelect The callback that is invoked when the user confirms their color selection. The
- *   selected [Color] is passed as an argument.
- * @param onDismiss The callback that is invoked when the user dismisses the dialog without making a
- *   selection, or after a selection is made.
- * @param modifier The [Modifier] to be applied to the dialog.
- */
+/** Dialog for picking a color. */
 @Composable
 fun ColorPickerDialog(
     initialColor: Color,
@@ -68,8 +58,6 @@ fun ColorPickerDialog(
     val windowSizeClass = LocalWindowSizeClass.current
     val controller = rememberColorPickerController()
 
-    // Fill the dialog width on compact windows (a fixed size would overflow a phone) and use a
-    // square derived from the window size class everywhere else.
     val pickerModifier =
         if (windowSizeClass.isWidthCompact()) {
             Modifier.fillMaxWidth().aspectRatio(1f)
@@ -122,7 +110,6 @@ fun ColorPickerDialog(
                 }
             }
         } else {
-            // landscape ui
             Row(
                 modifier = Modifier.wrapContentSize().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
@@ -52,12 +53,12 @@ import com.shub39.rush.shared.ui.ContentMaxWidth
 import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.component.ExpressiveTopBar
 import com.shub39.rush.shared.ui.component.ExpressiveTopBarStyle
-import com.shub39.rush.shared.ui.component.LazierColumn
 import com.shub39.rush.shared.ui.component.PageFill
 import com.shub39.rush.shared.ui.component.RushDialog
 import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.listItemColors
 import com.shub39.rush.shared.ui.navigation.Routes
+import com.shub39.rush.shared.ui.pageContentPadding
 import com.shub39.rush.shared.ui.segmentedListItemShapes
 import com.shub39.rush.shared.ui.setting.SettingsPageAction
 import com.shub39.rush.shared.ui.setting.SettingsPageState
@@ -69,7 +70,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
-// topmost settings page
 @Composable
 fun SettingRootPage(
     modifier: Modifier = Modifier,
@@ -117,17 +117,15 @@ fun SettingRootPage(
                 )
             },
         ) { paddingValues ->
-            LazierColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues,
+                contentPadding = pageContentPadding(paddingValues),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Pro
                 rushProItem(onShowPaywall = onShowPaywall)
 
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        // navigate to look and feel
                         SegmentedListItem(
                             checked = lastRoute == Routes.Settings.SettingsLookAndFeel,
                             onCheckedChange = { onNavigateToLookAndFeel() },
@@ -156,7 +154,6 @@ fun SettingRootPage(
                             content = { Text(text = stringResource(Res.string.look_and_feel)) },
                         )
 
-                        // navigate to backup
                         SegmentedListItem(
                             checked = lastRoute == Routes.Settings.SettingsBackup,
                             onCheckedChange = { onNavigateToBackup() },
@@ -187,10 +184,8 @@ fun SettingRootPage(
                     }
                 }
 
-                // navigate to notification access permission page
                 notificationToggle(notificationAccess, onUpdateNotificationAccess)
 
-                // nuke everything
                 item {
                     SegmentedListItem(
                         checked = deleteConfirmationDialog,
@@ -216,7 +211,6 @@ fun SettingRootPage(
 
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        // about app
                         SegmentedListItem(
                             checked = lastRoute == Routes.Settings.SettingsAppInfo,
                             onCheckedChange = { onNavigateToAppInfo() },
@@ -243,7 +237,6 @@ fun SettingRootPage(
                             content = { Text(text = stringResource(Res.string.about)) },
                         )
 
-                        // changelog
                         SegmentedListItem(
                             checked = lastRoute == Routes.Settings.SettingsChangelog,
                             onCheckedChange = { onNavigateToChangelog() },
@@ -268,17 +261,14 @@ fun SettingRootPage(
                     }
                 }
 
-                // pick app language
                 appLanguagePicker { showLocalePicker = true }
             }
         }
 
-        // locale picker
         if (showLocalePicker) {
             LocalePickerSheet(onDismissRequest = { showLocalePicker = false })
         }
 
-        // dialog to confirm nuking
         if (deleteConfirmationDialog) {
             RushDialog(onDismissRequest = { deleteConfirmationDialog = false }, padding = 32.dp) {
                 Column(

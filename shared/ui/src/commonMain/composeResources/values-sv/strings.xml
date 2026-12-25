@@ -121,6 +121,4 @@
     <string name="notification_access_needed">Åtkomst till aviseringar behövs</string>
     <string name="notification_access_needed_info">Åtkomst till aviseringar krävs för att Rush-läget automatiskt ska kunna byta låt och för synkroniserade sångtexter.</string>
     <string name="fit_to_screen">Anpassa till skärmen</string>
-    <string name="progressive_blur">Gradvis oskärpa</string>
-    <string name="progressive_blur_desc">Tona ut innehållet bakom det övre fältet.</string>
 </resources>

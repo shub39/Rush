@@ -37,16 +37,7 @@ import org.jetbrains.compose.resources.painterResource
 import rush.shared.ui.generated.resources.Res
 import rush.shared.ui.generated.resources.app_icon
 
-/**
- * A composable that displays the "Rush" application branding.
- *
- * This consists of the application icon followed by the "Rush" text. The color of both the icon and
- * the text can be customized.
- *
- * @param modifier The [Modifier] to be applied to the branding container.
- * @param color The color to be used for tinting the icon and for the text. Defaults to the primary
- *   color from the current [MaterialTheme].
- */
+/** Rush branding. */
 @Composable
 fun RushBranding(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {

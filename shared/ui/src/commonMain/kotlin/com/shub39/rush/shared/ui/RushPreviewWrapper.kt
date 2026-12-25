@@ -27,7 +27,6 @@ class RushPreviewWrapper : PreviewWrapperProvider {
     @Composable
     override fun Wrap(content: @Composable (() -> Unit)) {
         RushTheme(theme = Theme()) {
-            // Screens read the window size class, so previews need a sensible default.
             CompositionLocalProvider(
                 LocalWindowSizeClass provides WindowSizeClass(minWidthDp = 412, minHeightDp = 915),
                 content = content,

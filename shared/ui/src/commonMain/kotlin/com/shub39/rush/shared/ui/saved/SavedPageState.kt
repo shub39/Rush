@@ -31,7 +31,6 @@ data class SavedPageState(
     val songsAsc: List<Song> = emptyList(),
     val songsDesc: List<Song> = emptyList(),
     val sortOrder: SortOrder = SortOrder.DATE_ADDED,
-    // projectons of the app scoped controllers, never written by this screen
     val nowPlaying: SongUi? = null,
     val rush: RushState = RushState(),
     val extractedColors: ExtractedColors = ExtractedColors(),

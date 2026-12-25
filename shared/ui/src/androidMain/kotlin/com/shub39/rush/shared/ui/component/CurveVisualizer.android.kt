@@ -46,8 +46,6 @@ actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: Wa
     } else {
         if (waveData.isNullOrEmpty()) return
 
-        // One pass per bucket. The old version mapped each bucket into a second list just to read
-        // its maximum, which is three throwaway lists on every fft frame.
         val bassPeak =
             remember(waveData) {
                 waveData.bassBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0
@@ -103,7 +101,6 @@ actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: Wa
                 }
             }
 
-        // AGSL is parsed by the platform, and this composable runs once per fft frame.
         val colorShader = remember { RuntimeShader(sksl) }
         val shaderBrush = remember(colorShader) { ShaderBrush(colorShader) }
         val waveColor = remember(colors) { Color(colors.cardWaveBackground) }

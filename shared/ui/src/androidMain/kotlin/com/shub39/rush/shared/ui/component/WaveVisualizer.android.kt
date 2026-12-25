@@ -37,18 +37,11 @@ import kotlin.math.absoluteValue
 //  - make waveData a part of LyricsState or, even better, make it globally accessible
 //  - provide fallback animation
 
-/**
- * Wave visualizer. Intended to be used as a background for currently playing music.
- *
- * @param waveData - A list of Int values within a 0..128 range. Each value represents a separate
- *   wave point
- */
+/** Background visualizer for currently playing music. */
 @Composable
 actual fun WaveVisualizer(waveData: List<Byte>?, colors: WaveColors, modifier: Modifier) {
     if (waveData.isNullOrEmpty()) return
 
-    // One pass per bucket. Mapping each bucket into a second list only to read its maximum was
-    // three throwaway lists on every fft frame.
     val bassPeak =
         remember(waveData) { waveData.bassBucket().maxOfOrNull { it.toInt().absoluteValue } ?: 0 }
     val midPeak =
@@ -89,8 +82,6 @@ actual fun WaveVisualizer(waveData: List<Byte>?, colors: WaveColors, modifier: M
 
     val waveColor = remember(colors) { Color(colors.cardWaveBackground) }
 
-    // The path is allocated once per size and rewound each frame, and the animated values are read
-    // in the draw phase, so a frame no longer puts a path and a colour on the heap.
     Box(
         modifier.drawWithCache {
             val path = Path()

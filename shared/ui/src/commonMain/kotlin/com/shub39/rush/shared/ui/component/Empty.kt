@@ -34,16 +34,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
-/**
- * A composable function that displays a centered icon and text
- *
- * @param modifier The [Modifier] to be applied to the layout.
- * @param icon The drawable resource ID for the icon to be displayed. Defaults to a "deceased" icon.
- * @param suggestion A boolean flag to determine whether to show a suggestion text below the main
- *   text. Defaults to true.
- * @param color The color to be applied to the icon and text. Defaults to the `onBackground` color
- *   from the current [MaterialTheme].
- */
+/** Centered empty state with an icon and message. */
 @Composable
 fun Empty(
     modifier: Modifier = Modifier,

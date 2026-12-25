@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.dataclasses.ExtractedColors
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.SortOrder
-import com.shub39.rush.shared.ui.component.LazierDefaults
 import com.shub39.rush.shared.ui.component.ListSelect
+import com.shub39.rush.shared.ui.pageContentPadding
 import com.shub39.rush.shared.ui.rushmode.RushState
 import com.shub39.rush.shared.ui.saved.SavedPageAction
 import com.shub39.rush.shared.ui.saved.SavedPageState
@@ -61,10 +61,6 @@ import rush.shared.ui.generated.resources.rush_branding
 import rush.shared.ui.generated.resources.saved
 import rush.shared.ui.generated.resources.settings
 
-/**
- * The left pane of the wide saved page layout. Holds the app branding, the categories (sort order)
- * and the now playing card, while the song list lives in the pane to its right.
- */
 @Composable
 fun SavedPageSidebar(
     state: SavedPageState,
@@ -85,7 +81,7 @@ fun SavedPageSidebar(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp),
                 )
-                .padding(LazierDefaults.contentPaddingWith(contentPadding))
+                .padding(pageContentPadding(contentPadding))
     ) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())

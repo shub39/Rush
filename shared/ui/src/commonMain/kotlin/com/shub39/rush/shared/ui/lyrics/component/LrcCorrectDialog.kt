@@ -152,11 +152,6 @@ fun LrcCorrectDialog(
             ) {
                 itemsIndexed(
                     items = state.lrcCorrect.searchResults,
-                    // The model has no id and the list is replaced wholesale on every search.
-                    // Mixing
-                    // the index with the content hash keeps the key unique (four identical hits
-                    // cannot collide) while a new result set gets new keys, so the expansion state
-                    // is never carried over to a different hit.
                     key = { index, result ->
                         "${result.contentTypeName()}_${index}_${result.hashCode()}"
                     },
