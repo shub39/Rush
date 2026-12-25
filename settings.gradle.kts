@@ -50,5 +50,3 @@ include(":androidLibs:romanization", ":androidLibs:visualizer-helper")
 include(":androidApp")
 
 include(":desktopApp")
-
-include(":tools:screenshots")
