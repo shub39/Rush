@@ -16,6 +16,7 @@
  */
 package com.shub39.rush.shared.logic.backup
 
+import com.shub39.rush.shared.core.backup.RestoreFailedException
 import com.shub39.rush.shared.core.backup.RestoreRepo
 import com.shub39.rush.shared.core.backup.RestoreResult
 import org.koin.core.annotation.Single
@@ -23,6 +24,6 @@ import org.koin.core.annotation.Single
 @Single(binds = [RestoreRepo::class])
 actual class RestoreImpl : RestoreRepo {
     actual override suspend fun restoreSongs(path: String): RestoreResult {
-        TODO("Not yet implemented")
+        return RestoreResult.Failure(RestoreFailedException.InvalidFile)
     }
 }
