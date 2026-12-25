@@ -22,8 +22,14 @@ plugins {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        freeCompilerArgs.add("-Xexpect-actual-classes")
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
+        )
+        optIn.addAll("ExperimentalStdlibApi")
     }
 
     android {

@@ -30,10 +30,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            proguardFiles("proguard-rules.pro")
         }
         create("beta") { initWith(getByName("release")) }
     }
@@ -58,11 +55,6 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines)
-
-    testImplementation(libs.junit)
-    testImplementation(kotlin("test"))
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation("com.ibm.icu:icu4j:78.3")
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
