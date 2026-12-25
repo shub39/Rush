@@ -96,7 +96,7 @@ class GeniusApi {
         }
     }
 
-    private companion object {
+    companion {
         private const val BASE_URL = "https://api.genius.com"
         private const val BEARER_TOKEN = "Bearer $GENIUS_API_TOKEN"
 

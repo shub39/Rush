@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.map
 class SharePagePreferencesImpl(private val dataStore: DataStore<Preferences>) :
     SharePagePreferences {
 
-    companion object {
+    companion {
         private val cardColor = stringPreferencesKey("card_color")
         private val cardRoundness = stringPreferencesKey("card_roundness")
         private val cardTheme = stringPreferencesKey("card_theme")

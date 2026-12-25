@@ -14,11 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.rush.shared.ui.lyrics
-
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.enums.LyricsAlignment
+import com.shub39.rush.shared.ui.lyrics.*
 import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -315,7 +314,7 @@ class FitToScreenTest {
         return wrappedLines * ceil(size * 1.2f).toInt()
     }
 
-    private companion object {
-        const val WrappingCharWidth = 0.6f
+    companion {
+        private const val WrappingCharWidth = 0.6f
     }
 }

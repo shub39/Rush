@@ -32,7 +32,7 @@ import androidx.room3.RoomDatabaseConstructor
 abstract class SongDatabase : RoomDatabase() {
     abstract fun songDao(): SongDao
 
-    companion object {
+    companion {
         const val DB_NAME = "song_database"
     }
 }

@@ -125,12 +125,12 @@ class ExportImplTest {
             dateAdded = id,
         )
 
-    private companion object {
+    companion {
         /** Enough songs to span several pages, so paging is actually exercised. */
-        const val SONG_COUNT = 75
+        private const val SONG_COUNT = 75
 
         /** The same lenient format [com.shub39.rush.shared.logic.backup.RestoreImpl] reads with. */
-        val json = Json { ignoreUnknownKeys = true }
+        private val json = Json { ignoreUnknownKeys = true }
     }
 
     private class FakeSongRepository(private val songs: List<Song>) : SongRepository {

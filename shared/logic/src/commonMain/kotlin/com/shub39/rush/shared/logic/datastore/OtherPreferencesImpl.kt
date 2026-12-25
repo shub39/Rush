@@ -45,7 +45,7 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
         }
     }
 
-    companion object {
+    companion {
         private val seedColor = intPreferencesKey("seed_color")
         private val appTheme = stringPreferencesKey("app_theme")
         private val amoledPref = booleanPreferencesKey("with_amoled")
