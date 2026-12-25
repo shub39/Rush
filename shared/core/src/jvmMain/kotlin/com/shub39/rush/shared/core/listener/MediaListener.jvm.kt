@@ -129,6 +129,7 @@ actual object MediaListener {
         }
     }
 
+    @IgnorableReturnValue
     private fun executeCommand(command: String): String? {
         return try {
             val process =

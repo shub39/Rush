@@ -243,7 +243,7 @@ object TTMLParser {
         var currentStartTime = spanInfos[0].startTime
         var currentEndTime = spanInfos[0].endTime
 
-        for ((index, span) in spanInfos.withIndex()) {
+        for ([index, span] in spanInfos.withIndex()) {
             if (index == 0) {
                 currentText.append(span.text)
                 currentStartTime = span.startTime
