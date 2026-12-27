@@ -88,8 +88,8 @@ class SavedVM(
                     library.update { current ->
                         current.copy(
                             songsByTime = songs.sortedByDescending { it.dateAdded },
-                            songsAsc = songs.sortedBy { it.title },
-                            songsDesc = songs.sortedByDescending { it.title },
+                            songsAsc = songs.sortedBy { it.title.lowercase() },
+                            songsDesc = songs.sortedByDescending { it.title.lowercase() },
                         )
                     }
                 }

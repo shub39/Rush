@@ -23,8 +23,8 @@ plugins {
 }
 
 val appName = "Rush"
-val appVersionName = "7.5.7"
-val appVersionCode = 7570
+val appVersionName = "7.5.8"
+val appVersionCode = 7580
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
