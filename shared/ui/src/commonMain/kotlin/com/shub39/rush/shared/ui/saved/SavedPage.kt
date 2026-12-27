@@ -394,7 +394,7 @@ private fun SavedPagePreviewContent() {
         mutableStateOf(
             SavedPageState(
                 songsAsc = songs,
-                songsDesc = songs.sortedByDescending { it.title },
+                songsDesc = songs.sortedByDescending { it.title.lowercase() },
                 songsByTime = songs.sortedBy { it.dateAdded },
             )
         )
