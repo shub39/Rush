@@ -143,18 +143,33 @@ fun SyllableLine(
                 }
             } else if (line.text.isNotEmpty()) {
                 val currentColor = textColor.value
-                Text(
-                    text = line.text,
-                    fontWeight = FontWeight.Bold,
-                    color =
-                        if (isCurrent) currentColor
-                        else currentColor.copy(alpha = underTextAlpha.value),
-                    fontSize = textPrefs.fontSize.sp,
-                    letterSpacing = textPrefs.letterSpacing.sp,
-                    lineHeight = textPrefs.lineHeight.sp,
-                    textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
-                    modifier = Modifier.padding(16.dp),
-                )
+                Column(horizontalAlignment = textPrefs.lyricsAlignment.toAlignment()) {
+                    Text(
+                        text = line.text,
+                        fontWeight = FontWeight.Bold,
+                        color =
+                            if (isCurrent) currentColor
+                            else currentColor.copy(alpha = underTextAlpha.value),
+                        fontSize = textPrefs.fontSize.sp,
+                        letterSpacing = textPrefs.letterSpacing.sp,
+                        lineHeight = textPrefs.lineHeight.sp,
+                        textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+                        modifier = Modifier.padding(16.dp),
+                    )
+
+                    if (!romanizedText.isNullOrBlank()) {
+                        Text(
+                            text = romanizedText,
+                            fontWeight = FontWeight.Normal,
+                            color = currentColor.copy(alpha = 0.7f),
+                            fontSize = (textPrefs.fontSize * 0.75f).sp,
+                            letterSpacing = (textPrefs.letterSpacing * 0.75f).sp,
+                            lineHeight = (textPrefs.lineHeight * 0.75f).sp,
+                            textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+                            modifier = Modifier.padding(4.dp),
+                        )
+                    }
+                }
             } else {
                 DotLoadingProgress(
                     progress = { animatedProgress.value },

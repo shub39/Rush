@@ -65,8 +65,7 @@ class LrcLibApi {
     suspend fun getLrcLyrics(trackName: String, artistName: String): LrcGetDto? {
         return when (val result = searchLrcLyrics(trackName, artistName)) {
             is Result.Error -> null
-            is Result.Success ->
-                result.data.firstOrNull { it.hasWordSync == true } ?: result.data.firstOrNull()
+            is Result.Success -> result.data.bestMatch(trackName, artistName)
         }
     }
 
@@ -130,3 +129,22 @@ class LrcLibApi {
 
 private fun LrcGetDto.hasLyrics(): Boolean =
     syncedLyrics != null || plainLyrics != null || hasWordSync == true
+
+/**
+ * Word-synced lyrics are only preferred among results for the requested recording, so a closer
+ * match is never replaced by word-synced data of a different recording.
+ */
+private fun List<LrcGetDto>.bestMatch(trackName: String, artistName: String): LrcGetDto? {
+    val compatible = filter { it.matches(trackName, artistName) }
+    if (compatible.isEmpty()) return firstOrNull()
+
+    return compatible.firstOrNull { it.hasWordSync == true } ?: compatible.first()
+}
+
+private fun LrcGetDto.matches(trackName: String, artistName: String): Boolean {
+    val wantedTitle = getMainTitle(trackName).lowercase()
+    val wantedArtist = getMainArtist(artistName).lowercase()
+    val resultArtist = this.artistName?.let { getMainArtist(it) }?.lowercase()
+
+    return getMainTitle(this.trackName).lowercase() == wantedTitle && resultArtist == wantedArtist
+}

@@ -174,7 +174,12 @@ class SessionController(
                 isLoading = false,
                 loadingLabel = "",
                 error = null,
-                source = if (song.lyrics.isNotEmpty()) Sources.LRCLIB else Sources.GENIUS,
+                source =
+                    if (song.lyrics.isNotEmpty() || song.syllableLyrics?.isNotEmpty() == true) {
+                        Sources.LRCLIB
+                    } else {
+                        Sources.GENIUS
+                    },
                 syncedAvailable = song.syncedLyrics != null || song.syllableLyrics != null,
                 sync = autoSync && (song.syncedLyrics != null || song.syllableLyrics != null),
                 selectedLines = emptyMap(),

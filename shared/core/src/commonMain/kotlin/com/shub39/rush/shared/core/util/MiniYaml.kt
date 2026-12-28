@@ -52,6 +52,9 @@ internal object MiniYaml {
 private data class YamlLine(val indent: Int, val content: String) {
     val isSequenceItem: Boolean
         get() = content == "-" || content.startsWith("- ")
+
+    val isComment: Boolean
+        get() = content.startsWith("#")
 }
 
 private fun parseYamlLines(document: String): List<YamlLine>? {
@@ -62,9 +65,8 @@ private fun parseYamlLines(document: String): List<YamlLine>? {
         if (line.isEmpty()) continue
         if (line[0] == '\t') return null
         val indent = line.takeWhile { it == ' ' }.length
-        val content = line.substring(indent)
-        if (content.startsWith('#')) continue
-        lines.add(YamlLine(indent, content))
+        // Comments are kept so block scalars can read them as literal content.
+        lines.add(YamlLine(indent, line.substring(indent)))
     }
     return lines
 }
@@ -73,12 +75,16 @@ private class BlockReader(private val lines: List<YamlLine>) {
     private var index = 0
 
     val atEnd: Boolean
-        get() = index >= lines.size
+        get() = peek() == null
 
-    private fun peek(): YamlLine? = lines.getOrNull(index)
+    /** Next structural line; comment lines are skipped unless a block scalar consumes them. */
+    private fun peek(): YamlLine? {
+        while (index < lines.size && lines[index].isComment) index++
+        return lines.getOrNull(index)
+    }
 
     fun readDocument(): YamlValue? {
-        val first = lines.firstOrNull() ?: return null
+        val first = peek() ?: return null
         return if (first.isSequenceItem) readSequence(first.indent) else readMapping(first.indent)
     }
 
@@ -129,7 +135,9 @@ private class BlockReader(private val lines: List<YamlLine>) {
 
     private fun readValue(raw: String, parentIndent: Int): YamlValue? {
         if (raw.startsWith('|') || raw.startsWith('>')) return readBlockScalar(parentIndent)
-        if (raw.isNotEmpty()) return parseScalar(raw)
+        val quoted = raw.startsWith('"') || raw.startsWith('\'')
+        val value = if (quoted) raw else stripComment(raw)
+        if (value.isNotEmpty()) return parseScalar(value)
 
         val next = peek() ?: return YamlValue.Empty
         return when {
@@ -142,7 +150,7 @@ private class BlockReader(private val lines: List<YamlLine>) {
     private fun readBlockScalar(parentIndent: Int): YamlValue {
         val content = StringBuilder()
         while (true) {
-            val line = peek() ?: break
+            val line = lines.getOrNull(index) ?: break
             if (line.indent <= parentIndent) break
             index++
             if (content.isNotEmpty()) content.append('\n')
@@ -232,15 +240,7 @@ private fun parseDoubleQuoted(text: String): YamlValue? {
         val char = text[position]
         when {
             char == '\\' -> {
-                val escaped = text.getOrNull(position + 1) ?: return null
-                content.append(
-                    when (escaped) {
-                        'n' -> '\n'
-                        't' -> '\t'
-                        else -> escaped
-                    }
-                )
-                position += 2
+                position = appendEscape(content, text, position + 1) ?: return null
             }
             char == '"' -> {
                 return trailingCommentIsValid(text.substring(position + 1))?.let {
@@ -254,6 +254,58 @@ private fun parseDoubleQuoted(text: String): YamlValue? {
         }
     }
     return null
+}
+
+/** Decodes the YAML escape starting at [start], returning the position after it. */
+private fun appendEscape(content: StringBuilder, text: String, start: Int): Int? {
+    val escaped = text.getOrNull(start) ?: return null
+
+    val simple =
+        when (escaped) {
+            '0' -> '\u0000'
+            'a' -> '\u0007'
+            'b' -> '\b'
+            't', '\t' -> '\t'
+            'n' -> '\n'
+            'v' -> '\u000B'
+            'f' -> '\u000C'
+            'r' -> '\r'
+            'e' -> '\u001B'
+            ' ' -> ' '
+            '"' -> '"'
+            '/' -> '/'
+            '\\' -> '\\'
+            else -> null
+        }
+    if (simple != null) {
+        content.append(simple)
+        return start + 1
+    }
+
+    val digits =
+        when (escaped) {
+            'x' -> 2
+            'u' -> 4
+            'U' -> 8
+            else -> return null
+        }
+    val end = start + 1 + digits
+    if (end > text.length) return null
+
+    val code =
+        text.substring(start + 1, end)
+            .takeIf { hex -> hex.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } }
+            ?.toInt(16)
+            ?.takeIf { it <= 0x10FFFF } ?: return null
+
+    if (code <= 0xFFFF) {
+        content.append(Char(code))
+    } else {
+        val offset = code - 0x10000
+        content.append(Char(0xD800 + (offset shr 10)))
+        content.append(Char(0xDC00 + (offset and 0x3FF)))
+    }
+    return end
 }
 
 private fun trailingCommentIsValid(remainder: String): Boolean? {

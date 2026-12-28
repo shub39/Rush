@@ -29,12 +29,12 @@ internal fun List<ParsedLine>.withTimelineGaps(): List<ParsedLine> {
         }
         lines.forEachIndexed { index, line ->
             add(line)
-            val nextLine = lines.getOrNull(index + 1)
-            if (nextLine != null) {
-                val currentLineEnd = line.words.lastOrNull()?.endTime ?: line.startTime
-                if (nextLine.startTime - currentLineEnd > GAP_SECONDS) {
-                    add(ParsedLine(text = "", startTime = currentLineEnd, words = emptyList()))
-                }
+            val nextLine = lines.getOrNull(index + 1) ?: return@forEachIndexed
+            // Without word timings the line end is unknown, so no blank is guessed for it.
+            val wordEnd = line.words.maxOfOrNull { it.endTime } ?: return@forEachIndexed
+            val currentLineEnd = maxOf(wordEnd, line.startTime)
+            if (nextLine.startTime - currentLineEnd > GAP_SECONDS) {
+                add(ParsedLine(text = "", startTime = currentLineEnd, words = emptyList()))
             }
         }
     }

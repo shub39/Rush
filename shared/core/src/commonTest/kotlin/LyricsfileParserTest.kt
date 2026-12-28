@@ -142,6 +142,169 @@ class LyricsfileParserTest {
     }
 
     @Test
+    fun sortsLinesByStartTime() {
+        val lines =
+            assertNotNull(
+                LyricsfileParser.parseLyricsfile(
+                    """
+                    version: '1.0'
+                    metadata:
+                      title: 't'
+                      artist: 'a'
+                    lines:
+                      - text: 'second'
+                        start_ms: 5000
+                        words:
+                          - text: 'second'
+                            start_ms: 5000
+                            end_ms: 6000
+                      - text: 'first'
+                        start_ms: 1000
+                        words:
+                          - text: 'first'
+                            start_ms: 1000
+                            end_ms: 2000
+                    """
+                        .trimIndent()
+                )
+            )
+
+        assertEquals(listOf("first", "second"), lines.map { it.text })
+    }
+
+    @Test
+    fun regroupsSegmentsIntoSeparatedWords() {
+        val lines =
+            assertNotNull(
+                LyricsfileParser.parseLyricsfile(
+                    """
+                    version: '1.0'
+                    metadata:
+                      title: 't'
+                      artist: 'a'
+                    lines:
+                      - text: 'Hello world'
+                        start_ms: 1000
+                        words:
+                          - text: 'Hel'
+                            start_ms: 1000
+                            end_ms: 1200
+                          - text: 'lo '
+                            start_ms: 1200
+                            end_ms: 1500
+                          - text: 'world'
+                            start_ms: 1500
+                            end_ms: 2000
+                    """
+                        .trimIndent()
+                )
+            )
+
+        val words = lines.first().words
+        assertEquals(listOf("Hello", "world"), words.map { it.text })
+        assertEquals(1.0, words[0].startTime)
+        assertEquals(1.5, words[0].endTime)
+        assertEquals(1.5, words[1].startTime)
+        assertEquals(2.0, words[1].endTime)
+    }
+
+    @Test
+    fun keepsSegmentsApartWhenSpacingIsOmitted() {
+        val lines =
+            assertNotNull(
+                LyricsfileParser.parseLyricsfile(
+                    """
+                    version: '1.0'
+                    metadata:
+                      title: 't'
+                      artist: 'a'
+                    lines:
+                      - text: 'Hello world'
+                        start_ms: 1000
+                        words:
+                          - text: 'Hello'
+                            start_ms: 1000
+                            end_ms: 1500
+                          - text: 'world'
+                            start_ms: 1500
+                            end_ms: 2000
+                    """
+                        .trimIndent()
+                )
+            )
+
+        assertEquals(listOf("Hello", "world"), lines.first().words.map { it.text })
+    }
+
+    @Test
+    fun measuresGapsFromTheLatestWordEnd() {
+        val lines =
+            assertNotNull(
+                LyricsfileParser.parseLyricsfile(
+                    """
+                    version: '1.0'
+                    metadata:
+                      title: 't'
+                      artist: 'a'
+                    lines:
+                      - text: 'a b'
+                        start_ms: 1000
+                        words:
+                          - text: 'a '
+                            start_ms: 1000
+                            end_ms: 5000
+                          - text: 'b'
+                            start_ms: 2000
+                            end_ms: 3000
+                      - text: 'c'
+                        start_ms: 12000
+                        words:
+                          - text: 'c'
+                            start_ms: 12000
+                            end_ms: 13000
+                    """
+                        .trimIndent()
+                )
+            )
+
+        assertEquals("", lines[1].text)
+        assertEquals(5.0, lines[1].startTime)
+    }
+
+    @Test
+    fun insertsNoGapForLinesWithoutWordTimings() {
+        val lines =
+            assertNotNull(
+                LyricsfileParser.parseLyricsfile(
+                    """
+                    version: '1.0'
+                    metadata:
+                      title: 't'
+                      artist: 'a'
+                    lines:
+                      - text: 'first'
+                        start_ms: 1000
+                        words:
+                          - text: 'first'
+                            start_ms: 1000
+                            end_ms: 2000
+                      - text: 'spoken'
+                        start_ms: 3000
+                      - text: 'third'
+                        start_ms: 30000
+                        words:
+                          - text: 'third'
+                            start_ms: 30000
+                            end_ms: 31000
+                    """
+                        .trimIndent()
+                )
+            )
+
+        assertEquals(listOf("first", "spoken", "third"), lines.map { it.text })
+    }
+
+    @Test
     fun skipsWordsWithoutStartTime() {
         val lines =
             assertNotNull(
