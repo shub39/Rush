@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.6.0
+- Added support for LyricsFile. Word synced lyrics are available again from LRCLIB
+
 ## 7.5.8
 - Fixed Title sort not working #355
 
