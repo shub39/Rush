@@ -100,6 +100,7 @@
     <string name="not_found">Not found</string>
     <string name="line_synced_lyrics">Line Synced</string>
     <string name="syllable_synced_lyrics">Syllable Synced</string>
+    <string name="word_synced_lyrics">Word Synced</string>
     <string name="changelog">Changelog</string>
     <string name="whats_changed">What\u0027s Changed</string>
     <string name="looks">Looks</string>

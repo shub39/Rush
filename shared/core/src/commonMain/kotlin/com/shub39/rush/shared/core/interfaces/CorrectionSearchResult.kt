@@ -38,4 +38,11 @@ sealed interface CorrectionSearchResult {
         override val title: String,
         override val artist: String,
     ) : CorrectionSearchResult
+
+    data class WordSyncedLyricsSearchResult(
+        val wordSyncedLyrics: String,
+        val plainLyrics: String,
+        override val title: String,
+        override val artist: String,
+    ) : CorrectionSearchResult
 }

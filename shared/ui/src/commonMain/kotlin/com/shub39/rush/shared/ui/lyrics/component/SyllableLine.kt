@@ -82,6 +82,7 @@ fun SyllableLine(
             letterSpacing = textPrefs.letterSpacing.sp,
             lineHeight = textPrefs.lineHeight.sp,
             textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+            fontWeight = FontWeight.Bold
         )
 
     Row(

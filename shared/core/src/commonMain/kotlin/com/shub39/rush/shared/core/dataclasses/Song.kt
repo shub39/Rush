@@ -42,4 +42,5 @@ data class Song(
     val syncedLyrics: String?,
     val ttmlLyrics: String?,
     val dateAdded: Long,
+    val lyricsFile: String? = null,
 )

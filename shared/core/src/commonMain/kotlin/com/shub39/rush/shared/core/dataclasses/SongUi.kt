@@ -43,8 +43,13 @@ data class SongUi(
     val syncedLyrics: List<Lyric>?,
     val geniusLyrics: List<Map.Entry<Int, String>>?,
     val ttmlLyrics: List<ParsedLine>?,
+    val wordSyncedLyrics: List<ParsedLine>? = null,
     val romanizedLyrics: Map<Int, String> = emptyMap(),
     val romanizedTtmlLyrics: Map<Double, String> = emptyMap(),
     val romanizedGeniusLyrics: Map<Int, String> = emptyMap(),
     val romanizedSyncedLyrics: Map<Long, String> = emptyMap(),
-)
+) {
+    /** Whichever syllable level source exists; TTML and Lyricsfile share the same renderer. */
+    val syllableLyrics: List<ParsedLine>?
+        get() = wordSyncedLyrics ?: ttmlLyrics
+}

@@ -271,7 +271,7 @@ class LyricsVM(
                     lyric.time to (romanization.romanize(lyric.text) ?: "")
                 } ?: emptyMap(),
             ttml =
-                ttmlLyrics?.associate { line ->
+                syllableLyrics?.associate { line ->
                     line.startTime to (romanization.romanize(line.text) ?: "")
                 } ?: emptyMap(),
         )

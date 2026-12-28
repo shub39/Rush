@@ -24,11 +24,13 @@ import com.shub39.rush.shared.core.dataclasses.SearchResult
 import com.shub39.rush.shared.core.dataclasses.Song
 import com.shub39.rush.shared.core.interfaces.CorrectionSearchResult
 import com.shub39.rush.shared.core.interfaces.SongRepository
+import com.shub39.rush.shared.core.util.LyricsfileParser
 import com.shub39.rush.shared.logic.database.SongDao
 import com.shub39.rush.shared.logic.mappers.toSong
 import com.shub39.rush.shared.logic.mappers.toSongEntity
 import com.shub39.rush.shared.logic.network.GeniusApi
 import com.shub39.rush.shared.logic.network.LrcLibApi
+import com.shub39.rush.shared.logic.network.dto.lrclib.LrcGetDto
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -76,6 +78,7 @@ class RushRepository(
                         syncedLyrics = lrcLibLyrics?.syncedLyrics,
                         ttmlLyrics = null,
                         dateAdded = Clock.System.now().epochSeconds,
+                        lyricsFile = lrcLibLyrics?.wordSyncedLyricsFile(),
                     )
                 )
                 .also { localDao.insertSong(it.data.toSongEntity()) }
@@ -140,26 +143,34 @@ class RushRepository(
                 lrcResults.data
                     .filter { it.instrumental == false }
                     .forEach { dto ->
-                        if (dto.syncedLyrics != null) {
-                            searchResults =
-                                searchResults.plus(
+                        val plainLyrics = dto.plainLyrics ?: ""
+                        val wordSynced = dto.wordSyncedLyricsFile()
+
+                        val result =
+                            when {
+                                wordSynced != null ->
+                                    CorrectionSearchResult.WordSyncedLyricsSearchResult(
+                                        title = track,
+                                        artist = artist,
+                                        plainLyrics = plainLyrics,
+                                        wordSyncedLyrics = wordSynced,
+                                    )
+                                dto.syncedLyrics != null ->
                                     CorrectionSearchResult.LineSyncedLyricsSearchResult(
                                         title = track,
                                         artist = artist,
-                                        plainLyrics = dto.plainLyrics ?: "",
+                                        plainLyrics = plainLyrics,
                                         lineSyncedLyrics = dto.syncedLyrics,
                                     )
-                                )
-                        } else {
-                            searchResults =
-                                searchResults.plus(
+                                else ->
                                     CorrectionSearchResult.PlainLyricsSearchResult(
                                         title = track,
                                         artist = artist,
-                                        plainLyrics = dto.plainLyrics ?: "",
+                                        plainLyrics = plainLyrics,
                                     )
-                                )
-                        }
+                            }
+
+                        searchResults = searchResults.plus(result)
                     }
 
                 return Result.Success(searchResults.distinct())
@@ -211,6 +222,11 @@ class RushRepository(
 
             is SyllableSyncedLyricsSearchResult ->
                 localDao.updateTTMLLyricsById(id, searchResult.syllableSyncedLyrics)
+
+            is WordSyncedLyricsSearchResult -> {
+                localDao.updateLyricsFileById(id, searchResult.wordSyncedLyrics)
+                localDao.updatePlainLyricsById(id, searchResult.plainLyrics)
+            }
         }
     }
 
@@ -218,3 +234,7 @@ class RushRepository(
         localDao.deleteAllSongs()
     }
 }
+
+/** The raw Lyricsfile document, but only when it really carries word timings. */
+private fun LrcGetDto.wordSyncedLyricsFile(): String? =
+    lyricsfile?.takeIf { hasWordSync == true && LyricsfileParser.isValidLyricsfile(it) }

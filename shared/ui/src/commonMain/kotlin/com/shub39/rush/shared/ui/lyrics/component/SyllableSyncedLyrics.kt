@@ -44,9 +44,9 @@ fun SyllableSyncedLyrics(
     modifier: Modifier = Modifier,
 ) {
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
-    val ttmlLyrics = song.ttmlLyrics ?: return
+    val lyrics = song.syllableLyrics ?: return
 
-    val currentPlayingIndex = currentLineIndex(position(), ttmlLyrics)
+    val currentPlayingIndex = currentLineIndex(position(), lyrics)
 
     val romanizedTtml =
         remember(state.romanizationEnabled, song) {
@@ -57,7 +57,7 @@ fun SyllableSyncedLyrics(
         state = state,
         speed = speed,
         lazyListState = lazyListState,
-        items = ttmlLyrics,
+        items = lyrics,
         currentPlayingIndex = currentPlayingIndex,
         itemKey = { index, line -> "${index}_${line.startTime}" },
         modifier = modifier,
@@ -65,7 +65,7 @@ fun SyllableSyncedLyrics(
         val currentTime = position()
         val isCurrent = index == currentPlayingIndex
 
-        val nextTime = ttmlLyrics.getOrNull(index + 1)?.startTime
+        val nextTime = lyrics.getOrNull(index + 1)?.startTime
         val animatedProgress =
             animateFloatAsState(
                 targetValue =

@@ -20,7 +20,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Version of the document [ExportRepo] writes. Bump it whenever [SongSchema] changes. */
-const val EXPORT_SCHEMA_VERSION: Int = 4
+const val EXPORT_SCHEMA_VERSION: Int = 5
 
 @Serializable
 @SerialName("Export")
@@ -40,4 +40,5 @@ data class SongSchema(
     val geniusLyrics: String?,
     val ttmlLyrics: String?,
     val dateAdded: Long = 0,
+    val lyricsFile: String? = null,
 )

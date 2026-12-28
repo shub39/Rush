@@ -33,4 +33,5 @@ data class SongEntity(
     val syncedLyrics: String?,
     val dateAdded: Long = 0,
     @ColumnInfo(name = "ttmlLyrics", defaultValue = "NULL") val ttmlLyrics: String? = null,
+    @ColumnInfo(name = "lyricsFile", defaultValue = "NULL") val lyricsFile: String? = null,
 )

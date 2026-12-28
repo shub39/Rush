@@ -65,7 +65,8 @@ class LrcLibApi {
     suspend fun getLrcLyrics(trackName: String, artistName: String): LrcGetDto? {
         return when (val result = searchLrcLyrics(trackName, artistName)) {
             is Result.Error -> null
-            is Result.Success -> result.data.firstOrNull()
+            is Result.Success ->
+                result.data.firstOrNull { it.hasWordSync == true } ?: result.data.firstOrNull()
         }
     }
 
@@ -84,15 +85,13 @@ class LrcLibApi {
                     artistName = cleanedArtist,
                     albumName = albumName,
                 )
-                .filter { it.syncedLyrics != null || it.plainLyrics != null }
+                .filter { it.hasLyrics() }
 
         if (results.isNotEmpty()) return Result.Success(results)
 
         // Strategy 3: Use q parameter with combined search
         results =
-            queryLyricsWithParams(query = "$cleanedArtist $cleanedTitle").filter {
-                it.syncedLyrics != null || it.plainLyrics != null
-            }
+            queryLyricsWithParams(query = "$cleanedArtist $cleanedTitle").filter { it.hasLyrics() }
 
         if (results.isNotEmpty()) return Result.Success(results)
 
@@ -100,7 +99,7 @@ class LrcLibApi {
         if (cleanedTitle != trackName.trim()) {
             results =
                 queryLyricsWithParams(trackName = trackName.trim(), artistName = artistName.trim())
-                    .filter { it.syncedLyrics != null || it.plainLyrics != null }
+                    .filter { it.hasLyrics() }
         }
 
         return if (results.isEmpty()) {
@@ -128,3 +127,6 @@ class LrcLibApi {
             }
             .getOrDefault(emptyList())
 }
+
+private fun LrcGetDto.hasLyrics(): Boolean =
+    syncedLyrics != null || plainLyrics != null || hasWordSync == true

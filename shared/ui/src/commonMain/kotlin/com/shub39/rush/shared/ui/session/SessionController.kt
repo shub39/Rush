@@ -124,7 +124,7 @@ class SessionController(
             _state.update {
                 it.copy(
                     song = song,
-                    syncedAvailable = song.syncedLyrics != null || song.ttmlLyrics != null,
+                    syncedAvailable = song.syncedLyrics != null || song.syllableLyrics != null,
                 )
             }
         }
@@ -175,8 +175,8 @@ class SessionController(
                 loadingLabel = "",
                 error = null,
                 source = if (song.lyrics.isNotEmpty()) Sources.LRCLIB else Sources.GENIUS,
-                syncedAvailable = song.syncedLyrics != null || song.ttmlLyrics != null,
-                sync = autoSync && (song.syncedLyrics != null || song.ttmlLyrics != null),
+                syncedAvailable = song.syncedLyrics != null || song.syllableLyrics != null,
+                sync = autoSync && (song.syncedLyrics != null || song.syllableLyrics != null),
                 selectedLines = emptyMap(),
             )
         }
