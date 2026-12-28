@@ -41,6 +41,7 @@ import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.dataclasses.WaveColors
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
+import com.shub39.rush.shared.core.util.LyricsfileParser
 import com.shub39.rush.shared.core.util.TTMLParser
 import com.shub39.rush.shared.ui.component.ArtFromUrl
 import com.shub39.rush.shared.ui.component.CurveVisualizer
@@ -294,6 +295,7 @@ fun Song.toSongUi(): SongUi {
         syncedLyrics = syncedLyrics?.let { parseLyrics(it) },
         geniusLyrics = geniusLyrics?.let { breakLyrics(it) },
         ttmlLyrics = ttmlLyrics?.let { TTMLParser.parseTTML(it) },
+        wordSyncedLyrics = lyricsFile?.let { LyricsfileParser.parseLyricsfile(it) },
     )
 }
 

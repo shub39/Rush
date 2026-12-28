@@ -44,10 +44,19 @@ interface SongDao {
     @Query("UPDATE songs SET lyrics = :async WHERE id = :id")
     suspend fun updatePlainLyricsById(id: Long, async: String)
 
-    @Query("UPDATE songs SET ttmlLyrics = :ttmlLyrics, syncedLyrics = NULL WHERE id = :id")
+    @Query(
+        "UPDATE songs SET lyricsFile = :lyricsFile, ttmlLyrics = NULL, syncedLyrics = NULL WHERE id = :id"
+    )
+    suspend fun updateLyricsFileById(id: Long, lyricsFile: String)
+
+    @Query(
+        "UPDATE songs SET ttmlLyrics = :ttmlLyrics, syncedLyrics = NULL, lyricsFile = NULL WHERE id = :id"
+    )
     suspend fun updateTTMLLyricsById(id: Long, ttmlLyrics: String)
 
-    @Query("UPDATE songs SET syncedLyrics = :syncedLyrics, ttmlLyrics = NULL WHERE id = :id")
+    @Query(
+        "UPDATE songs SET syncedLyrics = :syncedLyrics, ttmlLyrics = NULL, lyricsFile = NULL WHERE id = :id"
+    )
     suspend fun updateSyncedLyricsById(id: Long, syncedLyrics: String)
 
     @Query("UPDATE songs SET geniusLyrics = :lyrics WHERE id = :id")

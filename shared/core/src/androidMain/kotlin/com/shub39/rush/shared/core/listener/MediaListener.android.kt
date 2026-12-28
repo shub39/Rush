@@ -154,22 +154,23 @@ actual object MediaListener {
     }
 
     private fun isActive(playbackState: PlaybackState?): Boolean {
-        return playbackState != null && if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            playbackState.isActive
-        } else {
-            when (playbackState.state) {
-                PlaybackState.STATE_FAST_FORWARDING,
-                PlaybackState.STATE_REWINDING,
-                PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
-                PlaybackState.STATE_SKIPPING_TO_NEXT,
-                PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM,
-                PlaybackState.STATE_BUFFERING,
-                PlaybackState.STATE_CONNECTING,
-                PlaybackState.STATE_PLAYING -> true
+        return playbackState != null &&
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                playbackState.isActive
+            } else {
+                when (playbackState.state) {
+                    PlaybackState.STATE_FAST_FORWARDING,
+                    PlaybackState.STATE_REWINDING,
+                    PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
+                    PlaybackState.STATE_SKIPPING_TO_NEXT,
+                    PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM,
+                    PlaybackState.STATE_BUFFERING,
+                    PlaybackState.STATE_CONNECTING,
+                    PlaybackState.STATE_PLAYING -> true
 
-                else -> false
+                    else -> false
+                }
             }
-        }
     }
 
     private fun onPlaybackStateChanged(controller: MediaController, state: PlaybackState?) {

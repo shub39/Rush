@@ -71,6 +71,7 @@ private fun CorrectionSearchResult.contentTypeName(): String =
         is CorrectionSearchResult.LineSyncedLyricsSearchResult -> "line_synced"
         is CorrectionSearchResult.PlainLyricsSearchResult -> "plain"
         is CorrectionSearchResult.SyllableSyncedLyricsSearchResult -> "syllable_synced"
+        is CorrectionSearchResult.WordSyncedLyricsSearchResult -> "word_synced"
     }
 
 @Composable
@@ -175,6 +176,9 @@ fun LrcCorrectDialog(
 
                                             is SyllableSyncedLyricsSearchResult ->
                                                 Res.string.syllable_synced_lyrics
+
+                                            is WordSyncedLyricsSearchResult ->
+                                                Res.string.word_synced_lyrics
                                         }
                                     ),
                                 style = MaterialTheme.typography.labelSmall,
@@ -217,6 +221,8 @@ fun LrcCorrectDialog(
                                                                 result.plainLyrics
                                                             is SyllableSyncedLyricsSearchResult ->
                                                                 result.syllableSyncedLyrics
+                                                            is WordSyncedLyricsSearchResult ->
+                                                                result.plainLyrics
                                                         },
                                                     maxLines = 20,
                                                     overflow = TextOverflow.Ellipsis,
@@ -289,6 +295,14 @@ private fun Preview() {
                                         syllableSyncedLyrics = "TODO()",
                                         title = "Syllable Search",
                                         artist = "ligma",
+                                    )
+                                } +
+                                (0..3).map {
+                                    CorrectionSearchResult.WordSyncedLyricsSearchResult(
+                                        wordSyncedLyrics = "TODO()",
+                                        plainLyrics = "TODO()",
+                                        title = "Word Synced Search",
+                                        artist = "Word Sync Joe",
                                     )
                                 }
                     )

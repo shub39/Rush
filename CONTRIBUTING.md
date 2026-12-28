@@ -31,7 +31,7 @@ I'll review your pull request as soon as possible. Thank you for your contributi
 * `:desktopApp` : Builds the desktop app, Only use for Hot Reload and Testing Features
 
 ```shell
-./gradlew :desktopApp:hotRunJvm --auto
+./gradlew :desktopApp:hotRunJvm -PmainClass=com.shub39.rush.MainKt --auto
 ```
 
 ## Compose Guidelines

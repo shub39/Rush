@@ -427,7 +427,7 @@ private fun LyricsPane(
                 fitInsets = fitInsets,
                 fitOverlayClearance = fitOverlayClearance,
             )
-        song.ttmlLyrics != null ->
+        song.syllableLyrics != null ->
             SyllableSyncedLyrics(
                 state = state,
                 position = position,

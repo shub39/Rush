@@ -33,6 +33,7 @@ fun SongEntity.toSong(): Song {
         geniusLyrics = geniusLyrics,
         dateAdded = dateAdded,
         ttmlLyrics = ttmlLyrics,
+        lyricsFile = lyricsFile,
     )
 }
 
@@ -49,6 +50,7 @@ fun Song.toSongEntity(): SongEntity {
         dateAdded = dateAdded,
         geniusLyrics = geniusLyrics,
         ttmlLyrics = ttmlLyrics,
+        lyricsFile = lyricsFile,
     )
 }
 
@@ -65,6 +67,7 @@ fun Song.toSongSchema(): SongSchema {
         dateAdded = dateAdded,
         geniusLyrics = geniusLyrics,
         ttmlLyrics = ttmlLyrics,
+        lyricsFile = lyricsFile,
     )
 }
 
@@ -81,5 +84,6 @@ fun SongSchema.toSong(): Song {
         dateAdded = dateAdded,
         geniusLyrics = geniusLyrics,
         ttmlLyrics = ttmlLyrics,
+        lyricsFile = lyricsFile,
     )
 }
