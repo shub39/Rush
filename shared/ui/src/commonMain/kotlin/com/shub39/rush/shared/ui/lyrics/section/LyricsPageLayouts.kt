@@ -208,7 +208,7 @@ private fun ColumnScope.PortraitLyricsLayout(
             if (!state.fitToScreen) {
                 AnimatedVisibility(visible = showArt && !state.sync) {
                     ArtFromUrl(
-                        imageUrl = song.artUrl!!,
+                        imageUrl = song.artUrl,
                         highlightColor = cardColors.content,
                         baseColor = Color.Transparent,
                         contentScale = ContentScale.Crop,
@@ -341,7 +341,7 @@ private fun LandscapeLyricsLayout(
             horizontalAlignment = Alignment.Start,
         ) {
             ArtFromUrl(
-                imageUrl = song.artUrl!!,
+                imageUrl = song.artUrl,
                 highlightColor = cardColors.content,
                 baseColor = Color.Transparent,
                 contentScale = ContentScale.Fit,
